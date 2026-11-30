@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Active Directory Security Assessment</title>
+<style>
+:root, html[data-theme="dark"]{
+  --bg:#0f1420; --panel:#161d2e; --panel2:#1c2438; --border:#2a3348;
+  --text:#e7ecf7; --text-dim:#9aa7c2; --accent:#4f8cff; --accent2:#7c5cff;
+  --crit:#ff4d6d; --high:#ff8a3d; --med:#ffcc3d; --low:#4fd1c5; --info:#6b8cff;
+  --good:#2fd480; --shadow:0 10px 30px rgba(0,0,0,.4);
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}
+html[data-theme="light"]{
+  --bg:#f3f5fa; --panel:#ffffff; --panel2:#eef1f7; --border:#dde3ef;
+  --text:#192033; --text-dim:#5c6785; --accent:#2f6fed; --accent2:#6a4fe0;
+  --crit:#d13953; --high:#c96a1b; --med:#a8790a; --low:#0f8f82; --info:#3159d6;
+  --good:#1a9c5c; --shadow:0 10px 30px rgba(30,40,70,.12);
+}
+html[data-theme="navy"]{
+  --bg:#0a1626; --panel:#0e1f38; --panel2:#132948; --border:#1d3a60;
+  --text:#eaf2ff; --text-dim:#8fa8cf; --accent:#2fa7ff; --accent2:#5b8cff;
+  --crit:#ff5c7a; --high:#ff9c4d; --med:#ffd166; --low:#4fd8c8; --info:#6fa8ff;
+  --good:#3fe0a0; --shadow:0 10px 30px rgba(0,0,0,.5);
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  font-size:14px; line-height:1.45;
+  transition:background .15s, color .15s;
+  display:flex; flex-direction:column;
+}
+::-webkit-scrollbar{width:10px; height:10px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border); border-radius:6px;}
+.classification-bar{
+  background:repeating-linear-gradient(135deg, #3a0f14, #3a0f14 10px, #2a0a0e 10px, #2a0a0e 20px);
+  color:#ffd9de; text-align:center; font-size:11px; font-weight:800; letter-spacing:.12em;
+  padding:5px 0; text-transform:uppercase; border-bottom:1px solid #5c1620; flex:0 0 auto;
+}
+.theme-switch{display:flex; gap:3px; background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:3px;}
+.theme-btn{width:26px; height:26px; border-radius:6px; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text-dim); background:transparent;}
+.theme-btn svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+.theme-btn.active{background:var(--accent); color:#fff;}
+.print-btn{display:flex; align-items:center; gap:6px;}
+@media print{
+  html[data-theme]{
+    --bg:#fff; --panel:#fff; --panel2:#f4f5f8; --border:#ccc;
+    --text:#111; --text-dim:#444; --accent:#1a4fc4; --accent2:#5a3fc0;
+    --crit:#b3192f; --high:#a0530a; --med:#8a6400; --low:#0a7a6e; --info:#1a4fc4; --good:#157a44;
+  }
+  .sidebar, .topbar, .drawer, .overlay, .classification-bar{display:none !important;}
+  .print-header{display:block !important;}
+  body{font-size:11.5px;}
+  .main{height:auto;}
+  .content{overflow:visible; padding:10px 4px;}
+  .section, .finding-card, .card{break-inside:avoid;}
+  a{color:#1a4fc4 !important; text-decoration:underline;}
+  .layout{display:block;}
+}
+.print-header{display:none; padding:0 0 16px; border-bottom:2px solid var(--border); margin-bottom:18px;}
+.print-header .pt1{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim);}
+.print-header .pt2{font-size:22px; font-weight:800; margin-top:2px;}
+.print-header .pt3{font-size:11.5px; color:var(--text-dim); margin-top:6px;}
+a{color:var(--accent); text-decoration:none; cursor:pointer;}
+a:hover{text-decoration:underline;}
+.layout{display:flex; flex:1; min-height:0; overflow:hidden;}
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+  width:230px; flex:0 0 230px; background:var(--panel); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; overflow-y:auto;
+}
+.brand{padding:18px 16px 12px; border-bottom:1px solid var(--border);}
+.brand .t1{font-size:13px; color:var(--text-dim); letter-spacing:.06em; text-transform:uppercase;}
+.brand .t2{font-size:18px; font-weight:700; margin-top:2px;}
+.nav{padding:10px;}
+.nav-item{
+  display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px;
+  color:var(--text-dim); cursor:pointer; font-weight:600; font-size:13.5px; margin-bottom:2px;
+}
+.nav-item .ic{width:18px; display:inline-flex; align-items:center; justify-content:center; flex:0 0 18px;}
+.ico{display:inline-flex; align-items:center; justify-content:center; line-height:0;}
+.ico svg{width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+.nav-item .ic .ico svg{width:16px; height:16px;}
+.nav-item:hover{background:var(--panel2); color:var(--text);}
+.nav-item.active{background:linear-gradient(90deg,rgba(79,140,255,.18),rgba(124,92,255,.10)); color:var(--text); border:1px solid var(--accent);}
+.nav-count{margin-left:auto; background:var(--border); color:var(--text-dim); padding:1px 7px; border-radius:10px; font-size:11px; font-weight:700;}
+.nav-sec{padding:14px 16px 4px; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); font-weight:700;}
+.sidebar-footer{margin-top:auto; padding:12px 16px; font-size:11px; color:var(--text-dim); border-top:1px solid var(--border);}
+
+/* ---------- Main ---------- */
+.main{flex:1; display:flex; flex-direction:column; min-width:0;}
+.topbar{
+  display:flex; align-items:center; gap:14px; padding:12px 20px; border-bottom:1px solid var(--border);
+  background:var(--panel); flex:0 0 auto;
+}
+.crumbs{font-size:13px; color:var(--text-dim); white-space:nowrap;}
+.crumbs b{color:var(--text);}
+.search-wrap{position:relative; flex:1; max-width:520px; margin-left:auto;}
+.search-input{
+  width:100%; padding:9px 12px 9px 34px; border-radius:9px; border:1px solid var(--border);
+  background:var(--panel2); color:var(--text); font-size:13.5px; outline:none;
+}
+.search-input:focus{border-color:var(--accent);}
+.search-ic{position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--text-dim);}
+.search-ic svg{width:15px; height:15px;}
+.search-results{
+  position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--panel2);
+  border:1px solid var(--border); border-radius:10px; max-height:420px; overflow-y:auto; z-index:50;
+  box-shadow:0 10px 30px rgba(0,0,0,.4); display:none;
+}
+.search-results.show{display:block;}
+.search-row{padding:9px 12px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; gap:10px; align-items:center;}
+.search-row:last-child{border-bottom:none;}
+.search-row:hover{background:var(--panel2);}
+.search-row .nm{font-weight:600;}
+.search-row .sub{color:var(--text-dim); font-size:12px;}
+
+.content{flex:1; overflow-y:auto; padding:22px 26px;}
+
+/* ---------- Badges / chips ---------- */
+.badge{display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:.02em;}
+.badge.type-User{background:#1d3a5f; color:#7fb7ff;}
+.badge.type-Computer{background:#1d4a3d; color:#5be0b3;}
+.badge.type-Group{background:#4a2f1d; color:#ffb067;}
+.badge.type-OU{background:#3a1d5f; color:#c29bff;}
+.badge.type-Domain{background:#5f1d3a; color:#ff8fb0;}
+.badge.type-GPO{background:#1d4a5f; color:#6fd3ff;}
+.badge.type-Container{background:#333; color:#bbb;}
+.sev{display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;}
+.sev .ico svg{width:11px; height:11px;}
+.sev.critical{background:rgba(255,77,109,.15); color:var(--crit); border:1px solid rgba(255,77,109,.4);}
+.sev.high{background:rgba(255,138,61,.15); color:var(--high); border:1px solid rgba(255,138,61,.4);}
+.sev.medium{background:rgba(255,204,61,.15); color:var(--med); border:1px solid rgba(255,204,61,.4);}
+.sev.low{background:rgba(79,209,197,.15); color:var(--low); border:1px solid rgba(79,209,197,.4);}
+.sev.info{background:rgba(107,140,255,.15); color:var(--info); border:1px solid rgba(107,140,255,.4);}
+.pill{display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:6px; font-size:11px; font-weight:600; background:var(--panel2); border:1px solid var(--border); color:var(--text-dim);}
+.pill .ico svg{width:11px; height:11px;}
+.pill.yes{color:var(--good); border-color:rgba(47,212,128,.4); background:rgba(47,212,128,.08);}
+.pill.no{color:var(--text-dim);}
+.pill.warn{color:var(--crit); border-color:rgba(255,77,109,.4); background:rgba(255,77,109,.08);}
+
+/* ---------- Cards / dashboard ---------- */
+.grid-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:22px;}
+.card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px;}
+.card .num{font-size:28px; font-weight:800;}
+.card .lbl{color:var(--text-dim); font-size:12px; margin-top:2px; text-transform:uppercase; letter-spacing:.04em;}
+.card.clickable{cursor:pointer; transition:transform .1s, border-color .1s;}
+.card.clickable:hover{border-color:var(--accent); transform:translateY(-1px);}
+.meta-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:0; border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:22px;}
+.meta-cell{padding:13px 16px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--panel);}
+.meta-cell:last-child{border-right:none;}
+.meta-cell .ml{font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--text-dim); margin-bottom:3px;}
+.meta-cell .mv{font-size:14px; font-weight:700;}
+.risk-row{display:flex; gap:22px; align-items:center; flex-wrap:wrap; margin-bottom:22px;}
+.risk-gauge-wrap{display:flex; align-items:center; gap:18px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px 22px;}
+.risk-gauge-wrap svg{width:110px; height:110px; display:block;}
+.risk-num{font-size:30px; font-weight:800;}
+.risk-lbl{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-top:2px;}
+.risk-note{color:var(--text-dim); font-size:11.5px; margin-top:6px; max-width:260px;}
+.stackbar-wrap{flex:1; min-width:280px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px 22px;}
+.stackbar-title{font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px; font-weight:700;}
+.stackbar{display:flex; height:16px; border-radius:8px; overflow:hidden; background:var(--panel2); margin-bottom:10px;}
+.stackbar-seg{height:100%; transition:width .2s;}
+.stackbar-legend{display:flex; flex-wrap:wrap; gap:12px; font-size:12px;}
+.stackbar-legend .lg-item{display:flex; align-items:center; gap:6px; color:var(--text-dim);}
+.lg-dot{width:9px; height:9px; border-radius:50%; flex:0 0 9px;}
+h1{font-size:21px; margin:0 0 4px;}
+h2{font-size:16px; margin:26px 0 10px; display:flex; align-items:center; gap:8px;}
+h3{font-size:13.5px; margin:16px 0 8px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.04em;}
+.section{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:18px;}
+.subtle{color:var(--text-dim); font-size:13px;}
+
+/* ---------- Tables ---------- */
+.table-toolbar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;}
+.table-toolbar input[type=text], .table-toolbar select{
+  background:var(--panel2); border:1px solid var(--border); color:var(--text); padding:7px 10px; border-radius:7px; font-size:12.5px;
+}
+.btn{background:var(--panel2); border:1px solid var(--border); color:var(--text); padding:7px 12px; border-radius:7px; font-size:12.5px; cursor:pointer; font-weight:600;}
+.btn:hover{border-color:var(--accent);}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+.table-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:10px;}
+table{width:100%; border-collapse:collapse; font-size:13px;}
+thead th{
+  text-align:left; padding:9px 12px; background:var(--panel2); color:var(--text-dim); font-size:11.5px;
+  text-transform:uppercase; letter-spacing:.03em; border-bottom:1px solid var(--border); white-space:nowrap; cursor:pointer; user-select:none;
+}
+thead th:hover{color:var(--text);}
+thead th .arrow{opacity:.5; font-size:10px; margin-left:3px;}
+tbody td{padding:8px 12px; border-bottom:1px solid var(--border); vertical-align:top;}
+tbody tr:hover{background:var(--panel2);}
+tbody tr.clickrow{cursor:pointer;}
+.mono{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+.pager{display:flex; gap:8px; align-items:center; margin-top:10px; font-size:12.5px; color:var(--text-dim);}
+.empty-state{padding:30px; text-align:center; color:var(--text-dim);}
+
+/* ---------- Detail drawer ---------- */
+.overlay{position:fixed; inset:0; background:rgba(5,8,16,.55); display:none; z-index:100;}
+.overlay.show{display:block;}
+.drawer{
+  position:fixed; top:0; right:0; bottom:0; width:min(820px,96vw); background:var(--bg);
+  border-left:1px solid var(--border); z-index:101; display:flex; flex-direction:column;
+  transform:translateX(100%); transition:transform .18s ease; box-shadow:-20px 0 50px rgba(0,0,0,.5);
+}
+.drawer.show{transform:translateX(0);}
+.drawer-head{padding:18px 22px; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; gap:14px; background:var(--panel);}
+.drawer-head .ttl{font-size:18px; font-weight:800; word-break:break-word;}
+.drawer-head .sub{color:var(--text-dim); font-size:12.5px; margin-top:3px; font-family:var(--mono);}
+.drawer-close{margin-left:auto; background:none; border:none; color:var(--text-dim); cursor:pointer; padding:5px; border-radius:6px;}
+.drawer-close svg{width:16px; height:16px;}
+.drawer-close:hover{color:var(--text); background:var(--panel2);}
+.drawer-body{flex:1; overflow-y:auto; padding:18px 22px;}
+.kv-table{width:100%; border-collapse:collapse;}
+.kv-table tr td{padding:6px 10px; border-bottom:1px solid var(--border); font-size:12.8px; vertical-align:top;}
+.kv-table tr td:first-child{color:var(--text-dim); width:38%; font-weight:600;}
+.kv-table tr td:last-child{word-break:break-word;}
+.rel-list{display:flex; flex-direction:column; gap:0; max-height:280px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;}
+.rel-row{display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid var(--border); font-size:12.8px;}
+.rel-row:last-child{border-bottom:none;}
+.rel-row:hover{background:var(--panel2);}
+.tag{font-size:10.5px; padding:1px 6px; border-radius:5px; background:var(--panel2); color:var(--text-dim); font-weight:700;}
+.tabs{display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:14px; flex-wrap:wrap;}
+.tab{padding:8px 14px; font-size:12.8px; font-weight:700; color:var(--text-dim); cursor:pointer; border-bottom:2px solid transparent;}
+.tab.active{color:var(--text); border-color:var(--accent);}
+.tabpane{display:none;}
+.tabpane.active{display:block;}
+.count-chip{background:var(--panel2); padding:0 6px; border-radius:8px; font-size:10.5px; margin-left:4px;}
+.finding-card{border:1px solid var(--border); border-radius:12px; margin-bottom:12px; overflow:hidden; background:var(--panel);}
+.finding-head{padding:14px 18px; display:flex; align-items:center; gap:10px; cursor:pointer; flex-wrap:wrap;}
+.finding-head .ftitle{font-weight:700; font-size:14px;}
+.finding-head .fcat{color:var(--text-dim); font-size:12px;}
+.finding-body{padding:0 18px 16px; display:none;}
+.finding-body.open{display:block;}
+.finding-desc{color:var(--text-dim); font-size:13px; margin-bottom:12px; line-height:1.6;}
+.finding-count{margin-left:auto; font-size:12px; color:var(--text-dim);}
+.chev{display:inline-flex; transition:transform .15s; color:var(--text-dim);}
+.chev svg{width:13px; height:13px;}
+.chev.open{transform:rotate(90deg);}
+.filterbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+.filterbar .btn.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn .ico{margin-right:5px; vertical-align:-2px;}
+.btn .ico svg{width:12px; height:12px;}
+.cond-list{display:flex; flex-direction:column; gap:8px; margin-bottom:12px;}
+.cond-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:var(--panel2); border:1px solid var(--border); border-radius:9px; padding:8px 10px;}
+.cond-row select, .cond-row input{background:var(--bg); border:1px solid var(--border); color:var(--text); padding:6px 9px; border-radius:6px; font-size:12.5px;}
+.cond-row .cond-prop{min-width:220px;}
+.cond-row .cond-op{min-width:170px;}
+.cond-row .cond-val{min-width:140px; flex:1;}
+.cond-row .cond-remove{padding:6px 8px; margin-left:auto;}
+.cond-row .cond-remove svg{width:12px; height:12px;}
+.cond-add .ico svg{width:12px; height:12px;}
+.breadcrumb-trail{font-size:12.5px; color:var(--text-dim); margin-bottom:10px;}
+.breadcrumb-trail a{color:var(--text-dim);}
+.breadcrumb-trail a:hover{color:var(--accent);}
+.note{background:rgba(79,140,255,.08); border:1px solid rgba(79,140,255,.25); border-radius:9px; padding:10px 14px; font-size:12.8px; color:var(--text); margin-bottom:14px;}
+code.inline{background:var(--panel2); color:var(--text); padding:1px 5px; border-radius:4px; font-family:var(--mono); font-size:12px;}
+</style>
+</head>
+<body>
+<div class="classification-bar">Confidential — Internal Security Assessment — Authorized Personnel Only</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="t1">Active Directory</div>
+      <div class="t2" id="brandDomain">Security Assessment</div>
+    </div>
+    <div class="nav" id="navMain"></div>
+    <div class="nav-sec">Objects</div>
+    <div class="nav" id="navObjects"></div>
+    <div class="sidebar-footer" id="genFooter"></div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="crumbs" id="topCrumbs">Overview</div>
+      <div class="search-wrap">
+        <span class="search-ic ico"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M20 20l-4.3-4.3"/></svg></span>
+        <input type="text" class="search-input" id="globalSearch" placeholder="Search users, computers, groups, OUs, GPOs by name, SAM, DN, SID...">
+        <div class="search-results" id="searchResults"></div>
+      </div>
+      <div class="theme-switch" id="themeSwitch" title="Report theme"></div>
+      <button class="btn print-btn" id="printBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6.5 8V3.8h11V8M6.5 17.5h-3V9.8a1.3 1.3 0 0 1 1.3-1.3h14.4a1.3 1.3 0 0 1 1.3 1.3v7.7h-3M6.5 13.8h11v6.4h-11v-6.4Z"/></svg></span>Print / PDF</button>
+    </div>
+    <div class="print-header" id="printHeader"></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div class="ttl" id="drawerTitle">—</div>
+      <div class="sub" id="drawerSub">—</div>
+    </div>
+    <button class="drawer-close ico" id="drawerClose"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<script type="application/json" id="dataset-json">__DATASET_JSON__</script>
+<script>
+(function(){
+"use strict";
+
+/* ================= Icon set (inline SVG, Material-style outline) ================= */
+const ICONS = {
+  overview: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.3"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.3"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.3"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.3"/></svg>',
+  findings: '<svg viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19L12 3.5Z"/><path d="M12 10v4.2"/><circle cx="12" cy="17.1" r="0.15" fill="currentColor" stroke="none"/></svg>',
+  domain: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.2c1.4-3.8 4.2-5.8 7.5-5.8s6.1 2 7.5 5.8"/></svg>',
+  computer: '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.4"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>',
+  group: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.3" r="3.1"/><circle cx="17" cy="9.3" r="2.4"/><path d="M3.3 19.7c1.1-3.2 3.3-4.9 5.7-4.9s4.6 1.7 5.7 4.9M15.5 15.3c2 .2 3.6 1.6 4.4 4"/></svg>',
+  ou: '<svg viewBox="0 0 24 24"><path d="M3 6.5c0-.9.7-1.6 1.6-1.6h4.1l1.6 2.1h8.1c.9 0 1.6.7 1.6 1.6v9.8c0 .9-.7 1.6-1.6 1.6H4.6C3.7 20 3 19.3 3 18.4V6.5Z"/></svg>',
+  container: '<svg viewBox="0 0 24 24"><path d="M12 3.3 20.5 8 12 12.7 3.5 8 12 3.3Z"/><path d="M3.5 8v8.2L12 20.9m0-8.2v8.2m8.5-12.9v8.2L12 20.9"/></svg>',
+  gpo: '<svg viewBox="0 0 24 24"><path d="M6.5 2.8h8.2L19 7.1v14.1h-12.5V2.8Z"/><path d="M14.3 2.8v4.3H19M9 12.2h6M9 15.6h6M9 8.9h2.3"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M20 20l-4.3-4.3"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24"><path d="M9 5.5 16.5 12 9 18.5"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M7.7 12.3l3 3 5.6-6.6"/></svg>',
+  dash: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M7.8 12h8.4"/></svg>',
+  alert: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 7.3v5.6"/><circle cx="12" cy="16.3" r="0.15" fill="currentColor" stroke="none"/></svg>',
+  externalGlobe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>',
+  filter: '<svg viewBox="0 0 24 24"><path d="M3.5 4.5h17L14 12.3v6.2l-4 2.2v-8.4L3.5 4.5Z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.2c0-.7.6-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M7 7l.9 12c.1.9.8 1.5 1.6 1.5h5c.8 0 1.5-.6 1.6-1.5L17 7"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h5.5L10 21l8.5-11h-5.5L13 3Z"/></svg>',
+};
+function icon(name, cls){
+  return `<span class="ico ${cls||''}">${ICONS[name]||''}</span>`;
+}
+
+/* ================= Load dataset ================= */
+const RAW = JSON.parse(document.getElementById('dataset-json').textContent);
+const NODES = RAW.nodes;
+const EDGES = RAW.edges;
+const FINDINGS = RAW.findings;
+const STATS = RAW.stats;
+const HIGHVALUE = new Set(RAW.highValueIds);
+const EFF_HIGHVALUE = new Set(RAW.effectiveHighValueIds);
+
+/* Well-known SID resolution (client-side mirror of server-side map) */
+const WELLKNOWN_RID = {
+ "500":["Administrator","User"],"501":["Guest","User"],"502":["krbtgt","User"],
+ "512":["Domain Admins","Group"],"513":["Domain Users","Group"],"514":["Domain Guests","Group"],
+ "515":["Domain Computers","Group"],"516":["Domain Controllers","Group"],"517":["Cert Publishers","Group"],
+ "518":["Schema Admins","Group"],"519":["Enterprise Admins","Group"],"520":["Group Policy Creator Owners","Group"],
+ "521":["Read-only Domain Controllers","Group"],"522":["Cloneable Domain Controllers","Group"],
+ "525":["Protected Users","Group"],"526":["Key Admins","Group"],"527":["Enterprise Key Admins","Group"],
+ "553":["RAS and IAS Servers","Group"],"498":["Enterprise Read-only Domain Controllers","Group"]
+};
+const WELLKNOWN_BUILTIN = {
+ "S-1-5-32-544":["Administrators (Builtin)","Group"],"S-1-5-32-545":["Users (Builtin)","Group"],
+ "S-1-5-32-546":["Guests (Builtin)","Group"],"S-1-5-32-547":["Power Users (Builtin)","Group"],
+ "S-1-5-32-548":["Account Operators (Builtin)","Group"],"S-1-5-32-549":["Server Operators (Builtin)","Group"],
+ "S-1-5-32-550":["Print Operators (Builtin)","Group"],"S-1-5-32-551":["Backup Operators (Builtin)","Group"],
+ "S-1-5-32-552":["Replicator (Builtin)","Group"],"S-1-5-32-554":["Pre-Windows 2000 Compatible Access (Builtin)","Group"],
+ "S-1-5-32-555":["Remote Desktop Users (Builtin)","Group"],"S-1-5-32-556":["Network Configuration Operators (Builtin)","Group"],
+ "S-1-5-32-557":["Incoming Forest Trust Builders (Builtin)","Group"],"S-1-5-32-558":["Performance Monitor Users (Builtin)","Group"],
+ "S-1-5-32-559":["Performance Log Users (Builtin)","Group"],"S-1-5-32-560":["Windows Authorization Access Group (Builtin)","Group"],
+ "S-1-5-32-561":["Terminal Server License Servers (Builtin)","Group"],"S-1-5-32-562":["Distributed COM Users (Builtin)","Group"],
+ "S-1-5-32-568":["IIS_IUSRS (Builtin)","Group"],"S-1-5-32-569":["Cryptographic Operators (Builtin)","Group"],
+ "S-1-5-32-573":["Event Log Readers (Builtin)","Group"],"S-1-5-32-574":["Certificate Service DCOM Access (Builtin)","Group"],
+ "S-1-5-32-575":["RDS Remote Access Servers (Builtin)","Group"],"S-1-5-32-576":["RDS Endpoint Servers (Builtin)","Group"],
+ "S-1-5-32-577":["RDS Management Servers (Builtin)","Group"],"S-1-5-32-578":["Hyper-V Administrators (Builtin)","Group"],
+ "S-1-5-32-579":["Access Control Assistance Operators (Builtin)","Group"],"S-1-5-32-580":["Remote Management Users (Builtin)","Group"],
+ "S-1-5-9":["Enterprise Domain Controllers","Group"],"S-1-5-11":["Authenticated Users","Group"],
+ "S-1-5-18":["SYSTEM / Local System","User"],"S-1-1-0":["Everyone","Group"],"S-1-5-4":["Interactive","Group"],"S-1-5-2":["Network","Group"]
+};
+function resolveWellknown(sid){
+  if(WELLKNOWN_BUILTIN[sid]) return WELLKNOWN_BUILTIN[sid];
+  const parts = sid.split("-"); const rid = parts[parts.length-1];
+  if(WELLKNOWN_RID[rid]) return WELLKNOWN_RID[rid];
+  return null;
+}
+function nodeName(id){
+  const n = NODES[id]; if(n) return n.name;
+  const wk = resolveWellknown(id); if(wk) return wk[0];
+  return id;
+}
+function nodeType(id){
+  const n = NODES[id]; if(n) return n.type;
+  const wk = resolveWellknown(id); if(wk) return wk[1];
+  return "Unknown";
+}
+function exists(id){ return !!NODES[id]; }
+
+/* ================= Build reverse indices client-side ================= */
+const ACL_IN = {};   // target -> [{principal,right,inherited}]
+const ACL_OUT = {};  // principal -> [{target,right,inherited}]
+EDGES.acl.forEach(e=>{
+  (ACL_IN[e.target] = ACL_IN[e.target]||[]).push(e);
+  if(e.principal) (ACL_OUT[e.principal] = ACL_OUT[e.principal]||[]).push(e);
+});
+const MEMBER_OF = RAW.reverse.memberOf || {};      // principal -> [groupIds]
+const MEMBERS_OF_GROUP = RAW.reverse.membersOfGroup || {}; // group -> [memberIds]
+const PARENT_OF = {}; // child -> parentId
+EDGES.containment.forEach(e=>{ PARENT_OF[e.child] = e.parent; });
+const GPO_LINKED_TO = {}; // gpoId -> [containerIds]
+EDGES.gplink.forEach(e=>{ (GPO_LINKED_TO[e.gpo] = GPO_LINKED_TO[e.gpo]||[]).push(e.container); });
+const DELEG_OUT = {}, DELEG_IN = {};
+(EDGES.delegation||[]).forEach(e=>{
+  (DELEG_OUT[e.source]=DELEG_OUT[e.source]||[]).push(e);
+  (DELEG_IN[e.target]=DELEG_IN[e.target]||[]).push(e);
+});
+
+/* ================= Advanced query engine ================= */
+const DATE_KEYS = new Set(['lastlogon','lastlogontimestamp','pwdlastset','whencreated']);
+
+/* Build a catalog of every raw property key seen anywhere, with an inferred value kind */
+const PROP_CATALOG = {};
+Object.values(NODES).forEach(n=>{
+  Object.keys(n.properties||{}).forEach(k=>{
+    const v = n.properties[k];
+    if(v===null||v===undefined||v==='') return;
+    if(!PROP_CATALOG[k]) PROP_CATALOG[k] = {samples:[]};
+    if(PROP_CATALOG[k].samples.length<8) PROP_CATALOG[k].samples.push(v);
+  });
+});
+Object.keys(PROP_CATALOG).forEach(k=>{
+  const c = PROP_CATALOG[k]; let kind = 'string';
+  if(DATE_KEYS.has(k)) kind = 'date';
+  else if(c.samples.length && c.samples.every(v=>typeof v==='boolean')) kind = 'bool';
+  else if(c.samples.length && c.samples.every(v=>Array.isArray(v))) kind = 'array';
+  else if(c.samples.length && c.samples.every(v=>typeof v==='number')) kind = 'number';
+  c.kind = kind;
+});
+
+/* Lazily-computed relationship caches so text search/filtering can reach into ACLs & memberships */
+const _cache = {memberOfNames:{}, childNames:{}, aceInRights:{}, aceInPrincipals:{}, aceOutRights:{}, aceOutTargets:{}};
+function memberOfNamesOf(id){
+  if(_cache.memberOfNames[id]!==undefined) return _cache.memberOfNames[id];
+  const seen = new Set(); let frontier = (MEMBER_OF[id]||[]).slice();
+  frontier.forEach(g=>seen.add(g));
+  for(let d=0; d<8 && frontier.length; d++){
+    const next = [];
+    frontier.forEach(g=>{ (MEMBER_OF[g]||[]).forEach(gg=>{ if(!seen.has(gg)){ seen.add(gg); next.push(gg);} }); });
+    frontier = next;
+  }
+  return _cache.memberOfNames[id] = Array.from(seen).map(nodeName).join(' | ');
+}
+function childNamesOf(n){
+  if(_cache.childNames[n.id]!==undefined) return _cache.childNames[n.id];
+  let ids = [];
+  if(n.type==='Group') ids = (n.members||[]).map(m=>m.ObjectIdentifier);
+  else if(n.childObjects) ids = n.childObjects.map(c=>c.ObjectIdentifier);
+  return _cache.childNames[n.id] = ids.map(nodeName).join(' | ');
+}
+function aceInRightsOf(id){
+  if(_cache.aceInRights[id]!==undefined) return _cache.aceInRights[id];
+  return _cache.aceInRights[id] = (ACL_IN[id]||[]).map(e=>e.right).join(' | ');
+}
+function aceInPrincipalsOf(id){
+  if(_cache.aceInPrincipals[id]!==undefined) return _cache.aceInPrincipals[id];
+  return _cache.aceInPrincipals[id] = (ACL_IN[id]||[]).map(e=>nodeName(e.principal)).join(' | ');
+}
+function aceOutRightsOf(id){
+  if(_cache.aceOutRights[id]!==undefined) return _cache.aceOutRights[id];
+  return _cache.aceOutRights[id] = (ACL_OUT[id]||[]).map(e=>e.right).join(' | ');
+}
+function aceOutTargetsOf(id){
+  if(_cache.aceOutTargets[id]!==undefined) return _cache.aceOutTargets[id];
+  return _cache.aceOutTargets[id] = (ACL_OUT[id]||[]).map(e=>nodeName(e.target)).join(' | ');
+}
+
+/* Mirrors the server-side "default admin principal" exclusion used in the Findings analysis,
+   so Advanced Search's risky-ACE field surfaces the same kind of actionable, non-obvious result. */
+const DEFAULT_ADMIN_RIDS = new Set(["512","519","500","516","518","544","498","9"]);
+const DEFAULT_ADMIN_SIDS = new Set(["S-1-5-18","S-1-5-32-544"]);
+function isDefaultAdminPrincipal(sid){
+  if(!sid) return true;
+  if(DEFAULT_ADMIN_SIDS.has(sid)) return true;
+  const rid = sid.split('-').pop();
+  if(DEFAULT_ADMIN_RIDS.has(rid)) return true;
+  const nm = (nodeName(sid)||'').toUpperCase();
+  if(nm.indexOf('ENTERPRISE DOMAIN CONTROLLERS')>=0) return true;
+  return false;
+}
+const DANGEROUS_RIGHTS_SET = new Set(["GenericAll","WriteDacl","WriteOwner","Owns","AllExtendedRights","GenericWrite",
+  "ForceChangePassword","AddMember","WriteGPLink","AddSelf","WriteSPN","WriteAccountRestrictions",
+  "ReadLAPSPassword","ReadGMSAPassword","AdminTo","DCSync","GetChanges","GetChangesAll"]);
+function riskyInboundOf(id){
+  if(_cache.aceInRights['risky:'+id]!==undefined) return _cache.aceInRights['risky:'+id];
+  const edges = (ACL_IN[id]||[]).filter(e=> DANGEROUS_RIGHTS_SET.has(e.right) && !isDefaultAdminPrincipal(e.principal));
+  return _cache.aceInRights['risky:'+id] = edges;
+}
+
+/* Computed / relationship fields exposed to the query builder alongside raw properties */
+const COMPUTED_FIELDS = {
+  "__type__": {label:"Object Type", kind:"type", group:"Computed", get:n=>n.type},
+  "__name__": {label:"Name", kind:"string", group:"Computed", get:n=>n.name},
+  "__id__": {label:"Object ID / SID", kind:"string", group:"Computed", get:n=>n.id},
+  "__highValue__": {label:"Flagged High Value", kind:"bool", group:"Computed", get:n=>!!n.highValue},
+  "__effectiveHighValue__": {label:"Effectively High Value (nested membership)", kind:"bool", group:"Computed", get:n=>!!n.effectiveHighValue},
+  "__memberCount__": {label:"Direct Member Count (groups)", kind:"number", group:"Computed", get:n=> n.type==='Group' ? (n.members||[]).length : undefined},
+  "__childCount__": {label:"Child Object Count (OU/Domain/Container)", kind:"number", group:"Computed", get:n=> n.childObjects ? n.childObjects.length : undefined},
+  "__memberOfNames__": {label:"Member Of — any group name (nested)", kind:"string", group:"Relationships", get:n=> (n.type==='User'||n.type==='Computer'||n.type==='Group') ? memberOfNamesOf(n.id) : undefined},
+  "__childrenNames__": {label:"Members / Child Object Names", kind:"string", group:"Relationships", get:n=> childNamesOf(n)},
+  "__aceInRights__": {label:"ACL Inbound — right names held on this object", kind:"string", group:"Relationships", get:n=> aceInRightsOf(n.id)},
+  "__aceInPrincipals__": {label:"ACL Inbound — principal names", kind:"string", group:"Relationships", get:n=> aceInPrincipalsOf(n.id)},
+  "__aceOutRights__": {label:"ACL Outbound — right names this object holds", kind:"string", group:"Relationships", get:n=> aceOutRightsOf(n.id)},
+  "__aceOutTargets__": {label:"ACL Outbound — target object names", kind:"string", group:"Relationships", get:n=> aceOutTargetsOf(n.id)},
+  "__lastActivity__": {label:"Last Activity (max of lastLogon / lastLogonTimestamp)", kind:"date", group:"Computed", get:n=>{
+    const p = n.properties||{};
+    const v = Math.max(p.lastlogon||0, p.lastlogontimestamp||0);
+    return v>0 ? v : undefined;
+  }},
+  "__riskyInboundCount__": {label:"Risky inbound ACEs held by a non-default principal", kind:"number", group:"Relationships", get:n=> riskyInboundOf(n.id).length},
+  "__riskyInboundDetail__": {label:"Risky inbound ACE detail (principal: right)", kind:"string", group:"Relationships", get:n=> riskyInboundOf(n.id).map(e=>nodeName(e.principal)+': '+e.right).join(' | ')},
+};
+
+function fieldLabel(key){
+  if(COMPUTED_FIELDS[key]) return COMPUTED_FIELDS[key].label;
+  return key;
+}
+function fieldKind(key){
+  if(COMPUTED_FIELDS[key]) return COMPUTED_FIELDS[key].kind;
+  return (PROP_CATALOG[key]&&PROP_CATALOG[key].kind) || 'string';
+}
+function fieldValue(n, key){
+  if(COMPUTED_FIELDS[key]) return COMPUTED_FIELDS[key].get(n);
+  return (n.properties||{})[key];
+}
+
+const OPERATORS_BY_KIND = {
+  bool:   [["true","Is Yes / True"],["false","Is No / False"],["isset","Is set (not null)"],["notset","Is not set"]],
+  date:   [["olderdays","Older than (days)"],["newerdays","Newer than (days)"],["never","Never / no value"],["isset","Has a value"],["notset","Has no value"]],
+  number: [["eq","Equals"],["neq","Not equals"],["gt","Greater than"],["lt","Less than"],["isset","Is set"],["notset","Is not set"]],
+  array:  [["contains","Contains text"],["countgt","Item count >"],["countlt","Item count <"],["empty","Is empty"],["notempty","Is not empty"]],
+  type:   [["eq","Is"],["neq","Is not"]],
+  string: [["contains","Contains"],["ncontains","Does not contain"],["eq","Equals (exact)"],["neq","Not equals"],["startswith","Starts with"],["endswith","Ends with"],["regex","Matches regex"],["empty","Is empty / not set"],["notempty","Is not empty"]],
+};
+function needsValue(op){ return !["isset","notset","never","empty","notempty"].includes(op); }
+
+function evalOp(kind, raw, op, val){
+  switch(kind){
+    case 'bool': {
+      if(op==='isset') return raw!==undefined && raw!==null;
+      if(op==='notset') return raw===undefined || raw===null;
+      if(op==='true') return raw===true;
+      if(op==='false') return raw===false;
+      return false;
+    }
+    case 'date': {
+      if(op==='isset') return !!raw && raw>0;
+      if(op==='notset') return !(raw && raw>0);
+      if(op==='never') return !raw || raw<=0;
+      if(!raw || raw<=0) return false;
+      const days = (Date.now()/1000 - raw)/86400;
+      const n = parseFloat(val);
+      if(isNaN(n)) return false;
+      if(op==='olderdays') return days > n;
+      if(op==='newerdays') return days < n;
+      return false;
+    }
+    case 'number': {
+      if(op==='isset') return raw!==undefined && raw!==null;
+      if(op==='notset') return raw===undefined || raw===null;
+      if(raw===undefined||raw===null) return false;
+      const n = parseFloat(val);
+      if(op==='eq') return raw==n;
+      if(op==='neq') return raw!=n;
+      if(op==='gt') return raw>n;
+      if(op==='lt') return raw<n;
+      return false;
+    }
+    case 'array': {
+      const arr = Array.isArray(raw)?raw:[];
+      if(op==='empty') return arr.length===0;
+      if(op==='notempty') return arr.length>0;
+      if(op==='contains') return arr.some(x=>String(x).toLowerCase().includes((val||'').toLowerCase()));
+      if(op==='countgt') return arr.length > parseFloat(val);
+      if(op==='countlt') return arr.length < parseFloat(val);
+      return false;
+    }
+    default: { // string + type
+      const s = (raw===undefined||raw===null) ? '' : String(raw);
+      const v = (val||'');
+      if(op==='empty') return s==='';
+      if(op==='notempty') return s!=='';
+      if(op==='eq') return s.toLowerCase()===v.toLowerCase();
+      if(op==='neq') return s.toLowerCase()!==v.toLowerCase();
+      if(op==='contains') return s.toLowerCase().includes(v.toLowerCase());
+      if(op==='ncontains') return !s.toLowerCase().includes(v.toLowerCase());
+      if(op==='startswith') return s.toLowerCase().startsWith(v.toLowerCase());
+      if(op==='endswith') return s.toLowerCase().endsWith(v.toLowerCase());
+      if(op==='regex'){ try{ return new RegExp(v,'i').test(s); }catch(e){ return false; } }
+      return false;
+    }
+  }
+}
+function matchConditions(n, conditions, mode){
+  if(!conditions || !conditions.length) return true;
+  const res = conditions.map(c=>{
+    if(!c.prop) return true;
+    const kind = fieldKind(c.prop);
+    const raw = fieldValue(n, c.prop);
+    return evalOp(kind, raw, c.op, c.value);
+  });
+  return mode==='any' ? res.some(Boolean) : res.every(Boolean);
+}
+
+/* Field picker options, grouped: Computed/Relationship fields first, then raw attributes A-Z */
+function fieldOptionsHtml(selected){
+  const groups = {};
+  Object.keys(COMPUTED_FIELDS).forEach(k=>{
+    const g = COMPUTED_FIELDS[k].group;
+    (groups[g]=groups[g]||[]).push(k);
+  });
+  const rawKeys = Object.keys(PROP_CATALOG).sort();
+  let html = '';
+  ['Computed','Relationships'].forEach(g=>{
+    if(!groups[g]) return;
+    html += `<optgroup label="${esc(g)}">` + groups[g].map(k=>`<option value="${esc(k)}" ${k===selected?'selected':''}>${esc(fieldLabel(k))}</option>`).join('') + `</optgroup>`;
+  });
+  html += `<optgroup label="Raw Attributes (${rawKeys.length})">` + rawKeys.map(k=>`<option value="${esc(k)}" ${k===selected?'selected':''}>${esc(k)}</option>`).join('') + `</optgroup>`;
+  return html;
+}
+
+/* A reusable, self-wiring condition-builder. `conds` is the live array (mutated in place).
+   `onChange` is called after any edit so the caller can re-render its results. */
+function renderConditionBuilder(container, conds, mode, onChange){
+  function row(c, idx){
+    const kind = fieldKind(c.prop);
+    const ops = OPERATORS_BY_KIND[kind] || OPERATORS_BY_KIND.string;
+    if(!ops.find(o=>o[0]===c.op)) c.op = ops[0][0];
+    let valueField = '';
+    if(c.prop==='__type__'){
+      valueField = `<select class="cond-val" data-idx="${idx}">${OBJ_NAV.map(o=>`<option value="${esc(o.key)}" ${c.value===o.key?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`;
+    } else if(needsValue(c.op)){
+      valueField = `<input type="text" class="cond-val" data-idx="${idx}" placeholder="value..." value="${esc(c.value||'')}">`;
+    } else {
+      valueField = `<span class="subtle" style="padding:0 6px;">(no value needed)</span>`;
+    }
+    return `
+      <div class="cond-row" data-idx="${idx}">
+        <select class="cond-prop" data-idx="${idx}">${fieldOptionsHtml(c.prop)}</select>
+        <select class="cond-op" data-idx="${idx}">${ops.map(o=>`<option value="${esc(o[0])}" ${c.op===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>
+        ${valueField}
+        <button class="btn cond-remove" data-idx="${idx}" title="Remove condition">${icon('close')}</button>
+      </div>`;
+  }
+  function draw(){
+    container.innerHTML = `
+      <div class="cond-list">${conds.map(row).join('') || '<div class="subtle" style="padding:6px 0;">No conditions yet — click "Add condition" to start building a query.</div>'}</div>
+      <button class="btn cond-add">${icon('plus')} Add condition</button>
+    `;
+    container.querySelectorAll('.cond-prop').forEach(sel=>{
+      sel.addEventListener('change', (e)=>{ conds[+sel.getAttribute('data-idx')].prop = e.target.value; conds[+sel.getAttribute('data-idx')].value=''; draw(); onChange(); });
+    });
+    container.querySelectorAll('.cond-op').forEach(sel=>{
+      sel.addEventListener('change', (e)=>{ conds[+sel.getAttribute('data-idx')].op = e.target.value; draw(); onChange(); });
+    });
+    container.querySelectorAll('.cond-val').forEach(inp=>{
+      const ev = inp.tagName==='SELECT' ? 'change' : 'input';
+      inp.addEventListener(ev, (e)=>{ conds[+inp.getAttribute('data-idx')].value = e.target.value; onChange(); });
+    });
+    container.querySelectorAll('.cond-remove').forEach(btn=>{
+      btn.addEventListener('click', ()=>{ conds.splice(+btn.getAttribute('data-idx'),1); draw(); onChange(); });
+    });
+    container.querySelector('.cond-add').addEventListener('click', ()=>{
+      conds.push({prop:'__name__', op:'contains', value:''}); draw(); onChange();
+    });
+  }
+  draw();
+}
+
+/* Preset one-click queries for common AD attack-surface questions */
+const QUERY_PRESETS = [
+  {label:'Kerberoastable users', scope:'User', mode:'all', conds:[{prop:'hasspn',op:'true',value:''},{prop:'enabled',op:'true',value:''}]},
+  {label:'AS-REP roastable', scope:'User', mode:'all', conds:[{prop:'dontreqpreauth',op:'true',value:''},{prop:'enabled',op:'true',value:''}]},
+  {label:'Unconstrained delegation', scope:'All', mode:'all', conds:[{prop:'unconstraineddelegation',op:'true',value:''}]},
+  {label:'Privileged + pwd never expires', scope:'User', mode:'all', conds:[{prop:'admincount',op:'true',value:''},{prop:'pwdneverexpires',op:'true',value:''}]},
+  {label:'Stale enabled accounts (180d+)', scope:'User', mode:'all', conds:[{prop:'enabled',op:'true',value:''},{prop:'__lastActivity__',op:'olderdays',value:'180'}]},
+  {label:'No LAPS, enabled computers', scope:'Computer', mode:'all', conds:[{prop:'haslaps',op:'false',value:''},{prop:'enabled',op:'true',value:''}]},
+  {label:'Password not required', scope:'User', mode:'all', conds:[{prop:'passwordnotreqd',op:'true',value:''}]},
+  {label:'Has SID History', scope:'All', mode:'all', conds:[{prop:'sidhistory',op:'notempty',value:''}]},
+  {label:'Dangerous rights from a non-default principal', scope:'All', mode:'all', conds:[
+    {prop:'__riskyInboundCount__',op:'gt',value:'0'},
+  ]},
+  {label:'High value objects', scope:'All', mode:'any', conds:[{prop:'__highValue__',op:'true',value:''},{prop:'__effectiveHighValue__',op:'true',value:''}]},
+];
+
+/* Search index: a flattened, lower-cased blob of every property value for full-text search-anything */
+const SEARCH_IDX = Object.values(NODES).map(n=>{
+  const p = n.properties||{};
+  const parts = [n.name, n.id, n.type];
+  Object.keys(p).forEach(k=>{
+    const v = p[k];
+    if(v===null||v===undefined||v==='') return;
+    parts.push(Array.isArray(v) ? v.join(' ') : String(v));
+  });
+  return {id:n.id, type:n.type, name:n.name, sam:p.samaccountname||"", dn:p.distinguishedname||"", blob: parts.join(' • ').toLowerCase()};
+});
+const BLOB_BY_ID = {};
+SEARCH_IDX.forEach(it=>{ BLOB_BY_ID[it.id] = it.blob; });
+
+/* ================= Helpers ================= */
+function esc(s){
+  if(s===null||s===undefined) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function fmtDate(epoch){
+  if(epoch===null||epoch===undefined) return "—";
+  if(epoch===0 || epoch===-1) return "Never";
+  const d = new Date(epoch*1000);
+  if(isNaN(d.getTime())) return "—";
+  return d.toISOString().slice(0,10)+" "+d.toISOString().slice(11,16)+"Z";
+}
+function daysAgo(epoch){
+  if(!epoch || epoch<=0) return null;
+  return Math.round((Date.now()/1000 - epoch)/86400);
+}
+function boolPill(v, yesWarn){
+  if(v===true) return `<span class="pill ${yesWarn?'warn':'yes'}">${icon('check')}Yes</span>`;
+  if(v===false) return `<span class="pill no">${icon('dash')}No</span>`;
+  return `<span class="pill">—</span>`;
+}
+function typeBadge(t){ return `<span class="badge type-${esc(t)}">${esc(t)}</span>`; }
+const SEV_ICON = {critical:'alert', high:'alert', medium:'dash', low:'dash', info:'dash'};
+function sevSpan(s){ return `<span class="sev ${s}">${icon(SEV_ICON[s]||'dash')}${s}</span>`; }
+function objLink(id, labelOverride){
+  const label = esc(labelOverride || nodeName(id));
+  if(exists(id)){
+    return `<a href="#obj/${encodeURIComponent(id)}" class="objlink" data-id="${esc(id)}">${label}</a> ${typeBadge(nodeType(id))}`;
+  }
+  return `<span class="mono">${label}</span> <span class="tag">external/${esc(nodeType(id))}</span>`;
+}
+function uniq(arr){ return Array.from(new Set(arr)); }
+
+/* ================= Router / Navigation ================= */
+const NAV_ITEMS = [
+  {key:"overview", label:"Overview", icon:"overview"},
+  {key:"findings", label:"Findings", icon:"findings"},
+  {key:"advanced", label:"Advanced Search", icon:"filter"},
+];
+const OBJ_NAV = [
+  {key:"Domain", label:"Domains", icon:"domain"},
+  {key:"User", label:"Users", icon:"user"},
+  {key:"Computer", label:"Computers", icon:"computer"},
+  {key:"Group", label:"Groups", icon:"group"},
+  {key:"OU", label:"OUs", icon:"ou"},
+  {key:"Container", label:"Containers", icon:"container"},
+  {key:"GPO", label:"GPOs", icon:"gpo"},
+];
+
+function countByType(t){ return Object.values(NODES).filter(n=>n.type===t).length; }
+
+function renderSidebar(){
+  const navMain = document.getElementById('navMain');
+  navMain.innerHTML = NAV_ITEMS.map(it=>{
+    const extra = it.key==='findings' ? `<span class="nav-count">${FINDINGS.length}</span>` : '';
+    return `<div class="nav-item" data-nav="${it.key}"><span class="ic">${icon(it.icon)}</span>${it.label}${extra}</div>`;
+  }).join('');
+  const navObj = document.getElementById('navObjects');
+  navObj.innerHTML = OBJ_NAV.map(it=>{
+    return `<div class="nav-item" data-nav="list/${it.key}"><span class="ic">${icon(it.icon)}</span>${it.label}<span class="nav-count">${countByType(it.key)}</span></div>`;
+  }).join('');
+  [...navMain.querySelectorAll('.nav-item'), ...navObj.querySelectorAll('.nav-item')].forEach(el=>{
+    el.addEventListener('click', ()=>{ location.hash = '#'+el.getAttribute('data-nav'); });
+  });
+  const domainNode = Object.values(NODES).find(n=>n.type==='Domain');
+  document.getElementById('brandDomain').textContent = domainNode ? domainNode.name : 'AD Report';
+  document.getElementById('genFooter').innerHTML = `Generated ${esc(RAW.generatedAt.slice(0,19).replace('T',' '))} UTC<br>Self-contained offline report`;
+}
+
+function setActiveNav(hash){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  let key = hash;
+  if(hash.startsWith('obj/')) key = null;
+  document.querySelectorAll(`.nav-item[data-nav="${key}"]`).forEach(el=>el.classList.add('active'));
+}
+
+window.addEventListener('hashchange', route);
+function route(){
+  const hash = (location.hash||'#overview').slice(1);
+  setActiveNav(hash);
+  closeDrawer();
+  if(hash==='overview' || hash==='') renderOverview();
+  else if(hash==='findings') renderFindings();
+  else if(hash==='advanced') renderAdvancedSearch();
+  else if(hash.startsWith('list/')) renderList(hash.split('/')[1]);
+  else if(hash.startsWith('obj/')) openDetail(decodeURIComponent(hash.slice(4)));
+  else renderOverview();
+}
+
+/* ================= Overview ================= */
+const SEV_WEIGHT = {critical:10, high:5, medium:2, low:1, info:0};
+const SEV_COLOR_VAR = {critical:'--crit', high:'--high', medium:'--med', low:'--low', info:'--info'};
+function computeRiskScore(sevCounts){
+  const raw = Object.keys(SEV_WEIGHT).reduce((sum,s)=> sum + (sevCounts[s]||0)*SEV_WEIGHT[s], 0);
+  const score = Math.max(0, Math.min(100, Math.round(raw)));
+  let label, colorVar;
+  if(score>=66){ label='Critical Risk Posture'; colorVar='--crit'; }
+  else if(score>=41){ label='Elevated Risk Posture'; colorVar='--high'; }
+  else if(score>=21){ label='Moderate Risk Posture'; colorVar='--med'; }
+  else { label='Low Risk Posture'; colorVar='--good'; }
+  return {score, label, colorVar};
+}
+function riskGaugeSvg(score, colorVar){
+  const r = 46, c = 2*Math.PI*r;
+  const offset = c*(1-score/100);
+  return `<svg viewBox="0 0 110 110">
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="10"/>
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="var(${colorVar})" stroke-width="10"
+      stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}"
+      transform="rotate(-90 55 55)"/>
+    <text x="55" y="51" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text)">${score}</text>
+    <text x="55" y="68" text-anchor="middle" font-size="9" fill="var(--text-dim)" letter-spacing="0.5">/ 100</text>
+  </svg>`;
+}
+function stackedBar(segments){
+  // segments: [{label, value, colorVar}]
+  const total = segments.reduce((s,x)=>s+x.value,0) || 1;
+  const bar = segments.filter(s=>s.value>0).map(s=>`<div class="stackbar-seg" style="width:${(s.value/total*100).toFixed(2)}%; background:var(${s.colorVar});" title="${esc(s.label)}: ${s.value}"></div>`).join('');
+  const legend = segments.map(s=>`<div class="lg-item"><span class="lg-dot" style="background:var(${s.colorVar});"></span>${esc(s.label)} <b>${s.value}</b></div>`).join('');
+  return `<div class="stackbar">${bar}</div><div class="stackbar-legend">${legend}</div>`;
+}
+
+function renderOverview(){
+  document.getElementById('topCrumbs').innerHTML = '<b>Overview</b>';
+  const sevCounts = {critical:0,high:0,medium:0,low:0,info:0};
+  FINDINGS.forEach(f=>sevCounts[f.severity] = (sevCounts[f.severity]||0)+1);
+  const domain = Object.values(NODES).find(n=>n.type==='Domain');
+  const dp = domain ? domain.properties : {};
+  const risk = computeRiskScore(sevCounts);
+
+  const topFindings = FINDINGS.filter(f=>f.severity==='critical'||f.severity==='high').slice(0,6);
+
+  const html = `
+    <h1>Active Directory Security Assessment — ${esc(dp.name||'Domain')}</h1>
+    <div class="subtle">Functional level: ${esc(dp.functionallevel||'—')} &nbsp;·&nbsp; Domain created: ${fmtDate(dp.whencreated)} &nbsp;·&nbsp; Report generated ${esc(RAW.generatedAt.slice(0,10))}</div>
+
+    <h2>Report metadata</h2>
+    <div class="meta-grid">
+      <div class="meta-cell"><div class="ml">Target Domain</div><div class="mv">${esc(dp.name||'—')}</div></div>
+      <div class="meta-cell"><div class="ml">Classification</div><div class="mv">Confidential</div></div>
+      <div class="meta-cell"><div class="ml">Collection Method</div><div class="mv">BloodHound-style export</div></div>
+      <div class="meta-cell"><div class="ml">Objects Analyzed</div><div class="mv">${Object.keys(NODES).length.toLocaleString()}</div></div>
+      <div class="meta-cell"><div class="ml">ACL Edges Analyzed</div><div class="mv">${EDGES.acl.length.toLocaleString()}</div></div>
+      <div class="meta-cell"><div class="ml">Findings Identified</div><div class="mv">${FINDINGS.length}</div></div>
+    </div>
+
+    <h2>Risk posture</h2>
+    <div class="risk-row">
+      <div class="risk-gauge-wrap">
+        ${riskGaugeSvg(risk.score, risk.colorVar)}
+        <div>
+          <div class="risk-num" style="color:var(${risk.colorVar});">${risk.score}<span style="font-size:14px; color:var(--text-dim); font-weight:600;"> / 100</span></div>
+          <div class="risk-lbl" style="color:var(${risk.colorVar});">${esc(risk.label)}</div>
+          <div class="risk-note">Heuristic indicator weighted by finding severity (critical ×10, high ×5, medium ×2, low ×1). Indicative only — not a certified risk rating.</div>
+        </div>
+      </div>
+      <div class="stackbar-wrap">
+        <div class="stackbar-title">Findings by severity</div>
+        ${stackedBar(['critical','high','medium','low','info'].map(s=>({label:s[0].toUpperCase()+s.slice(1), value:sevCounts[s]||0, colorVar:SEV_COLOR_VAR[s]})))}
+      </div>
+      <div class="stackbar-wrap">
+        <div class="stackbar-title">Object composition</div>
+        ${stackedBar([
+          {label:'Users', value:countByType('User'), colorVar:'--accent'},
+          {label:'Computers', value:countByType('Computer'), colorVar:'--good'},
+          {label:'Groups', value:countByType('Group'), colorVar:'--high'},
+          {label:'OUs', value:countByType('OU'), colorVar:'--accent2'},
+          {label:'GPOs', value:countByType('GPO'), colorVar:'--info'},
+          {label:'Containers', value:countByType('Container'), colorVar:'--text-dim'},
+        ])}
+      </div>
+    </div>
+
+    <h2>Object inventory</h2>
+    <div class="grid-cards">
+      ${OBJ_NAV.map(it=>`
+        <div class="card clickable" data-nav="list/${it.key}">
+          <div class="num">${countByType(it.key)}</div>
+          <div class="lbl">${it.label}</div>
+        </div>`).join('')}
+    </div>
+
+    <h2>Findings by severity</h2>
+    <div class="grid-cards">
+      ${['critical','high','medium','low','info'].map(s=>`
+        <div class="card clickable" data-sevfilter="${s}">
+          <div class="num" style="color:var(--${s==='info'?'info':s})">${sevCounts[s]||0}</div>
+          <div class="lbl">${s}</div>
+        </div>`).join('')}
+    </div>
+
+    <h2>Top critical / high findings</h2>
+    <div class="section">
+      ${topFindings.length? topFindings.map(f=>`
+        <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+          ${sevSpan(f.severity)} <b style="margin-left:6px;">${esc(f.title)}</b>
+          <span class="subtle">— ${f.affected.length} affected</span>
+          <div><a href="#findings" data-openfinding="${esc(f.id)}">View details →</a></div>
+        </div>`).join('') : '<div class="empty-state">No critical or high-severity findings identified.</div>'}
+    </div>
+
+    <h2>High-value principals (effective)</h2>
+    <div class="section">
+      <div class="subtle" style="margin-bottom:10px;">Accounts that are, or are transitively nested into, a High-Value group (Domain Admins, Enterprise Admins, Administrators, etc.) according to this dataset.</div>
+      <div class="rel-list">
+        ${Array.from(EFF_HIGHVALUE).filter(id=>NODES[id]).map(id=>`
+          <div class="rel-row"><a href="#obj/${encodeURIComponent(id)}">${esc(nodeName(id))}</a> ${typeBadge(nodeType(id))}</div>
+        `).join('') || '<div class="empty-state">None</div>'}
+      </div>
+    </div>
+  `;
+  document.getElementById('content').innerHTML = html;
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    el.addEventListener('click', ()=>{ location.hash = '#'+el.getAttribute('data-nav'); });
+  });
+  document.querySelectorAll('[data-sevfilter]').forEach(el=>{
+    el.addEventListener('click', ()=>{ pendingFindingSeverity = el.getAttribute('data-sevfilter'); location.hash='#findings'; });
+  });
+  document.querySelectorAll('[data-openfinding]').forEach(el=>{
+    el.addEventListener('click', (e)=>{ e.preventDefault(); pendingFindingOpen = el.getAttribute('data-openfinding'); location.hash='#findings'; });
+  });
+}
+
+/* ================= Findings ================= */
+let pendingFindingSeverity = null;
+let pendingFindingOpen = null;
+let findingState = {severity:'all', category:'all', q:''};
+
+function renderFindings(){
+  document.getElementById('topCrumbs').innerHTML = '<b>Findings</b>';
+  if(pendingFindingSeverity){ findingState.severity = pendingFindingSeverity; pendingFindingSeverity=null; }
+  const cats = uniq(FINDINGS.map(f=>f.category)).sort();
+  const sevOrder = {critical:0,high:1,medium:2,low:3,info:4};
+
+  function draw(){
+    let list = FINDINGS.slice().sort((a,b)=>sevOrder[a.severity]-sevOrder[b.severity]);
+    if(findingState.severity!=='all') list = list.filter(f=>f.severity===findingState.severity);
+    if(findingState.category!=='all') list = list.filter(f=>f.category===findingState.category);
+    if(findingState.q) list = list.filter(f=>(f.title+f.description+f.category).toLowerCase().includes(findingState.q.toLowerCase()));
+
+    document.getElementById('findingsList').innerHTML = list.length ? list.map(f=>`
+      <div class="finding-card" data-fid="${esc(f.id)}">
+        <div class="finding-head" data-toggle="${esc(f.id)}">
+          <span class="chev" id="chev-${esc(f.id)}">${icon('chevron')}</span>
+          ${sevSpan(f.severity)}
+          <span class="ftitle">${esc(f.title)}</span>
+          <span class="fcat">· ${esc(f.category)}</span>
+          <span class="finding-count">${f.affected.length} affected</span>
+        </div>
+        <div class="finding-body" id="body-${esc(f.id)}">
+          <div class="finding-desc">${esc(f.description)}</div>
+          ${renderAffectedTable(f.affected, f.id)}
+        </div>
+      </div>
+    `).join('') : '<div class="empty-state">No findings match these filters.</div>';
+
+    document.querySelectorAll('[data-toggle]').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const id = el.getAttribute('data-toggle');
+        const body = document.getElementById('body-'+id);
+        const chev = document.getElementById('chev-'+id);
+        const open = body.classList.toggle('open');
+        chev.classList.toggle('open', open);
+      });
+    });
+    document.querySelectorAll('.objlink').forEach(el=>{
+      el.addEventListener('click', (e)=>{ e.stopPropagation(); });
+    });
+  }
+
+  const html = `
+    <h1>Security Findings</h1>
+    <div class="subtle" style="margin-bottom:16px;">Automated findings derived from the uploaded BloodHound-style collection. Severity reflects typical offensive-security impact; always validate against business context before remediating.</div>
+    <div class="filterbar">
+      ${['all','critical','high','medium','low','info'].map(s=>`<button class="btn ${findingState.severity===s?'active':''}" data-sev="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}
+      <select id="catSel" style="margin-left:10px;">
+        <option value="all">All categories</option>
+        ${cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+      </select>
+      <input type="text" id="findQ" placeholder="Filter findings text..." style="margin-left:auto; min-width:220px;">
+    </div>
+    <div id="findingsList"></div>
+  `;
+  document.getElementById('content').innerHTML = html;
+  document.querySelectorAll('[data-sev]').forEach(b=>{
+    b.addEventListener('click', ()=>{ findingState.severity = b.getAttribute('data-sev'); renderFindings(); });
+  });
+  document.getElementById('catSel').value = findingState.category;
+  document.getElementById('catSel').addEventListener('change', (e)=>{ findingState.category = e.target.value; draw(); });
+  document.getElementById('findQ').value = findingState.q;
+  document.getElementById('findQ').addEventListener('input', (e)=>{ findingState.q = e.target.value; draw(); });
+  draw();
+
+  if(pendingFindingOpen){
+    const id = pendingFindingOpen; pendingFindingOpen = null;
+    setTimeout(()=>{
+      const body = document.getElementById('body-'+id);
+      if(body){ body.classList.add('open'); document.getElementById('chev-'+id).classList.add('open');
+        document.querySelector(`[data-fid="${id}"]`).scrollIntoView({behavior:'smooth', block:'center'}); }
+    }, 50);
+  }
+}
+
+function renderAffectedTable(affected, fid){
+  if(!affected.length) return '<div class="empty-state">No affected objects.</div>';
+  const pageSize = 25;
+  const containerId = 'aff-'+fid;
+  const rows = affected;
+  function page(p){
+    const start = p*pageSize;
+    const slice = rows.slice(start, start+pageSize);
+    return `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Object</th><th>Type</th><th>Detail</th></tr></thead>
+          <tbody>
+            ${slice.map(a=>`<tr><td>${objLink(a.id, a.name)}</td><td>${typeBadge(a.type)}</td><td class="mono">${esc(a.detail||'')}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">Showing ${start+1}-${Math.min(start+pageSize,rows.length)} of ${rows.length}
+        ${start>0?`<button class="btn" data-page="${p-1}" data-cont="${containerId}">&larr; Prev</button>`:''}
+        ${start+pageSize<rows.length?`<button class="btn" data-page="${p+1}" data-cont="${containerId}">Next &rarr;</button>`:''}
+      </div>`;
+  }
+  setTimeout(()=>{
+    const el = document.getElementById(containerId);
+    if(!el) return;
+    el.addEventListener('click', (e)=>{
+      const btn = e.target.closest('[data-page]');
+      if(btn){ el.innerHTML = page(parseInt(btn.getAttribute('data-page'))); }
+      const link = e.target.closest('.objlink');
+      if(link){ /* let default anchor nav happen */ }
+    });
+  }, 0);
+  return `<div id="${containerId}">${page(0)}</div>`;
+}
+
+/* ================= Advanced Search page ================= */
+let advState = {scope:'All', mode:'all', conds:[{prop:'__name__', op:'contains', value:''}], page:0};
+
+function renderAdvancedSearch(){
+  document.getElementById('topCrumbs').innerHTML = '<b>Advanced Search</b>';
+  const scopeOptions = ['All', ...OBJ_NAV.map(o=>o.key)];
+
+  function getMatches(){
+    let rows = Object.values(NODES);
+    if(advState.scope!=='All') rows = rows.filter(n=>n.type===advState.scope);
+    rows = rows.filter(n=>matchConditions(n, advState.conds, advState.mode));
+    return rows;
+  }
+
+  function usedPropColumns(){
+    return advState.conds.filter(c=>c.prop).map(c=>c.prop).filter((v,i,a)=>a.indexOf(v)===i).slice(0,5);
+  }
+
+  function drawResults(){
+    const rows = getMatches();
+    const cols = usedPropColumns();
+    const pageSize = 50;
+    const totalPages = Math.max(1, Math.ceil(rows.length/pageSize));
+    advState.page = Math.min(advState.page, totalPages-1);
+    const slice = rows.slice(advState.page*pageSize, advState.page*pageSize+pageSize);
+    document.getElementById('advResultsCount').textContent = `${rows.length} matching object${rows.length===1?'':'s'}`;
+    document.getElementById('advResultsWrap').innerHTML = `
+      <table>
+        <thead><tr><th>Name</th><th>Type</th>${cols.map(c=>`<th>${esc(fieldLabel(c))}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${slice.map(n=>`<tr class="clickrow" data-id="${esc(n.id)}">
+            <td>${esc(n.name)}</td><td>${typeBadge(n.type)}</td>
+            ${cols.map(c=>{
+              let v = fieldValue(n,c);
+              const kind = fieldKind(c);
+              if(kind==='date') v = fmtDate(v);
+              else if(kind==='bool') v = v===undefined?'—':(v?'Yes':'No');
+              else if(Array.isArray(v)) v = v.join(', ');
+              return `<td class="mono">${esc(v===undefined||v===null||v===''?'—':v)}</td>`;
+            }).join('')}
+          </tr>`).join('') || `<tr><td colspan="${2+cols.length}"><div class="empty-state">No objects match these conditions.</div></td></tr>`}
+        </tbody>
+      </table>`;
+    document.getElementById('advPager').innerHTML = rows.length ? `
+      Showing ${advState.page*pageSize+1}-${Math.min(advState.page*pageSize+pageSize,rows.length)} of ${rows.length}
+      <button class="btn" ${advState.page<=0?'disabled':''} id="advPrev">&larr; Prev</button>
+      <span>Page ${advState.page+1} / ${totalPages}</span>
+      <button class="btn" ${advState.page>=totalPages-1?'disabled':''} id="advNext">Next &rarr;</button>` : '';
+    document.querySelectorAll('#advResultsWrap tr.clickrow').forEach(tr=>{
+      tr.addEventListener('click', ()=>{ location.hash = '#obj/'+encodeURIComponent(tr.getAttribute('data-id')); });
+    });
+    document.getElementById('advPrev')?.addEventListener('click', ()=>{ advState.page--; drawResults(); });
+    document.getElementById('advNext')?.addEventListener('click', ()=>{ advState.page++; drawResults(); });
+  }
+
+  document.getElementById('content').innerHTML = `
+    <h1>Advanced Search</h1>
+    <div class="subtle" style="margin-bottom:16px;">Build a query against <b>any raw attribute</b> collected for any object, or against computed relationship fields (group membership, ACL rights held or received). Combine multiple conditions and match ALL or ANY of them.</div>
+
+    <div class="section">
+      <h3>Quick presets</h3>
+      <div class="filterbar" id="presetBar">
+        ${QUERY_PRESETS.map((p,i)=>`<button class="btn" data-preset="${i}">${icon('bolt')}${esc(p.label)}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Scope</h3>
+      <div class="table-toolbar" style="margin-bottom:4px;">
+        <select id="advScope">${scopeOptions.map(s=>`<option value="${esc(s)}" ${advState.scope===s?'selected':''}>${s==='All'?'All object types':s+'s'}</option>`).join('')}</select>
+        <span class="subtle">Match</span>
+        <button class="btn ${advState.mode==='all'?'active':''}" id="modeAll">ALL conditions (AND)</button>
+        <button class="btn ${advState.mode==='any'?'active':''}" id="modeAny">ANY condition (OR)</button>
+      </div>
+      <h3>Conditions</h3>
+      <div id="condBuilder"></div>
+    </div>
+
+    <h2>Results <span class="count-chip" id="advResultsCount"></span></h2>
+    <div class="table-wrap" id="advResultsWrap"></div>
+    <div class="pager" id="advPager"></div>
+  `;
+
+  renderConditionBuilder(document.getElementById('condBuilder'), advState.conds, advState.mode, ()=>{ advState.page=0; drawResults(); });
+
+  document.getElementById('advScope').addEventListener('change', (e)=>{ advState.scope = e.target.value; advState.page=0; drawResults(); });
+  document.getElementById('modeAll').addEventListener('click', ()=>{ advState.mode='all'; renderAdvancedSearch(); });
+  document.getElementById('modeAny').addEventListener('click', ()=>{ advState.mode='any'; renderAdvancedSearch(); });
+  document.querySelectorAll('[data-preset]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const p = QUERY_PRESETS[+btn.getAttribute('data-preset')];
+      advState.scope = p.scope; advState.mode = p.mode;
+      advState.conds = p.conds.map(c=>({...c}));
+      advState.page = 0;
+      renderAdvancedSearch();
+    });
+  });
+
+  drawResults();
+}
+
+/* ================= Generic object list (table) ================= */
+const LIST_COLUMNS = {
+  User: [
+    {key:'name', label:'Name'},
+    {key:'samaccountname', label:'SAM', prop:true},
+    {key:'enabled', label:'Enabled', prop:true, bool:true},
+    {key:'admincount', label:'Admin', prop:true, bool:true, warn:true},
+    {key:'pwdneverexpires', label:'Pwd Never Exp', prop:true, bool:true},
+    {key:'hasspn', label:'SPN', prop:true, bool:true},
+    {key:'lastlogon', label:'Last Logon', prop:true, date:true},
+    {key:'highValue', label:'High Value', bool:true, warn:true},
+  ],
+  Computer: [
+    {key:'name', label:'Name'},
+    {key:'operatingsystem', label:'OS', prop:true},
+    {key:'enabled', label:'Enabled', prop:true, bool:true},
+    {key:'unconstraineddelegation', label:'Unconstr. Deleg', prop:true, bool:true, warn:true},
+    {key:'haslaps', label:'LAPS', prop:true, bool:true},
+    {key:'lastlogon', label:'Last Logon', prop:true, date:true},
+    {key:'highValue', label:'High Value', bool:true, warn:true},
+  ],
+  Group: [
+    {key:'name', label:'Name'},
+    {key:'memberCount', label:'# Members', calc:(n)=> (n.members||[]).length},
+    {key:'highvalue', label:'High Value', prop:true, bool:true, warn:true},
+    {key:'admincount', label:'Admin Count', prop:true, bool:true},
+    {key:'description', label:'Description', prop:true},
+  ],
+  OU: [
+    {key:'name', label:'Name'},
+    {key:'childCount', label:'# Children', calc:(n)=>(n.childObjects||[]).length},
+    {key:'highvalue', label:'High Value', prop:true, bool:true, warn:true},
+    {key:'blocksinheritance', label:'Blocks Inherit.', prop:true, bool:true},
+    {key:'whencreated', label:'Created', prop:true, date:true},
+  ],
+  Container: [
+    {key:'name', label:'Name'},
+    {key:'childCount', label:'# Children', calc:(n)=>(n.childObjects||[]).length},
+    {key:'whencreated', label:'Created', prop:true, date:true},
+  ],
+  Domain: [
+    {key:'name', label:'Name'},
+    {key:'functionallevel', label:'Functional Level', prop:true},
+    {key:'highvalue', label:'High Value', prop:true, bool:true},
+    {key:'whencreated', label:'Created', prop:true, date:true},
+  ],
+  GPO: [
+    {key:'name', label:'Name'},
+    {key:'linkedCount', label:'# Linked OUs/Domain', calc:(n)=>(GPO_LINKED_TO[n.id]||[]).length},
+    {key:'whencreated', label:'Created', prop:true, date:true},
+  ],
+};
+
+let listState = {}; // per-type state: {q, sortKey, sortDir, page, filters:{}}
+
+function getField(n, col){
+  if(col.calc) return col.calc(n);
+  if(col.prop) return (n.properties||{})[col.key];
+  return n[col.key];
+}
+
+function renderList(type){
+  const cols = LIST_COLUMNS[type];
+  if(!cols){ document.getElementById('content').innerHTML = '<div class="empty-state">Unknown type</div>'; return; }
+  document.getElementById('topCrumbs').innerHTML = `<b>${esc(type)}</b> <span class="subtle">(${countByType(type)})</span>`;
+  if(!listState[type]) listState[type] = {q:'', sortKey:cols[0].key, sortDir:1, page:0, adv:{open:false, mode:'all', conds:[]}};
+  const st = listState[type];
+  if(!st.adv) st.adv = {open:false, mode:'all', conds:[]};
+  const pageSize = 50;
+
+  function getRows(){
+    let rows = Object.values(NODES).filter(n=>n.type===type);
+    if(st.q){
+      const q = st.q.toLowerCase();
+      rows = rows.filter(n=> (BLOB_BY_ID[n.id]||'').includes(q));
+    }
+    Object.keys(st.filters||{}).forEach(k=>{
+      const fv = st.filters[k];
+      if(fv==='' || fv===undefined) return;
+      const col = cols.find(c=>c.key===k);
+      rows = rows.filter(n=>{
+        const v = getField(n, col);
+        if(fv==='true') return v===true;
+        if(fv==='false') return v===false;
+        return true;
+      });
+    });
+    if(st.adv.conds.length){
+      rows = rows.filter(n=>matchConditions(n, st.adv.conds, st.adv.mode));
+    }
+    rows.sort((a,b)=>{
+      const col = cols.find(c=>c.key===st.sortKey);
+      let av = getField(a,col), bv = getField(b,col);
+      if(av===undefined||av===null) av='';
+      if(bv===undefined||bv===null) bv='';
+      if(typeof av==='number' && typeof bv==='number') return (av-bv)*st.sortDir;
+      return String(av).localeCompare(String(bv))*st.sortDir;
+    });
+    return rows;
+  }
+
+  function draw(){
+    const rows = getRows();
+    const totalPages = Math.max(1, Math.ceil(rows.length/pageSize));
+    st.page = Math.min(st.page, totalPages-1);
+    const slice = rows.slice(st.page*pageSize, st.page*pageSize+pageSize);
+
+    const theadHtml = `<tr>${cols.map(c=>`<th data-sortkey="${c.key}">${esc(c.label)}${st.sortKey===c.key?`<span class="arrow">${st.sortDir>0?'▲':'▼'}</span>`:''}</th>`).join('')}</tr>`;
+    const tbodyHtml = slice.map(n=>{
+      return `<tr class="clickrow" data-id="${esc(n.id)}">${cols.map(c=>{
+        const v = getField(n,c);
+        if(c.key==='name') return `<td>${esc(n.name)}</td>`;
+        if(c.bool) return `<td>${boolPill(v, c.warn)}</td>`;
+        if(c.date) return `<td class="mono">${fmtDate(v)}</td>`;
+        return `<td>${esc(v===undefined||v===null?'—':v)}</td>`;
+      }).join('')}</tr>`;
+    }).join('');
+
+    document.getElementById('listTableWrap').innerHTML = `
+      <table>
+        <thead>${theadHtml}</thead>
+        <tbody>${tbodyHtml || `<tr><td colspan="${cols.length}"><div class="empty-state">No matching objects</div></td></tr>`}</tbody>
+      </table>`;
+    document.getElementById('listPager').innerHTML = `
+      Showing ${rows.length?st.page*pageSize+1:0}-${Math.min(st.page*pageSize+pageSize,rows.length)} of ${rows.length}
+      <button class="btn" ${st.page<=0?'disabled':''} id="prevPage">&larr; Prev</button>
+      <span>Page ${st.page+1} / ${totalPages}</span>
+      <button class="btn" ${st.page>=totalPages-1?'disabled':''} id="nextPage">Next &rarr;</button>
+    `;
+    document.querySelectorAll('#listTableWrap th[data-sortkey]').forEach(th=>{
+      th.addEventListener('click', ()=>{
+        const k = th.getAttribute('data-sortkey');
+        if(st.sortKey===k) st.sortDir*=-1; else {st.sortKey=k; st.sortDir=1;}
+        draw();
+      });
+    });
+    document.querySelectorAll('#listTableWrap tr.clickrow').forEach(tr=>{
+      tr.addEventListener('click', ()=>{ location.hash = '#obj/'+encodeURIComponent(tr.getAttribute('data-id')); });
+    });
+    document.getElementById('prevPage')?.addEventListener('click', ()=>{ st.page--; draw(); });
+    document.getElementById('nextPage')?.addEventListener('click', ()=>{ st.page++; draw(); });
+  }
+
+  const boolCols = cols.filter(c=>c.bool);
+  document.getElementById('content').innerHTML = `
+    <h1>${esc(type)} objects</h1>
+    <div class="table-toolbar">
+      <input type="text" id="listSearch" placeholder="Search ANY property value (name, SID, description, OS, SPNs...)" style="min-width:300px;" value="${esc(st.q)}">
+      ${boolCols.map(c=>`
+        <select data-filterkey="${c.key}">
+          <option value="">${esc(c.label)}: Any</option>
+          <option value="true">${esc(c.label)}: Yes</option>
+          <option value="false">${esc(c.label)}: No</option>
+        </select>
+      `).join('')}
+      <button class="btn" id="toggleAdv">${icon('filter')} Advanced filters ${st.adv.conds.length?`<span class="nav-count">${st.adv.conds.length}</span>`:''}</button>
+      <button class="btn" id="clearFilters">Clear all</button>
+      <span class="subtle" style="margin-left:auto;">Click a column header to sort · click a row for full details</span>
+    </div>
+    <div class="section" id="advPanel" style="display:${st.adv.open?'block':'none'}; margin-bottom:14px;">
+      <div class="table-toolbar" style="margin-bottom:10px;">
+        <span class="subtle">Match</span>
+        <button class="btn ${st.adv.mode==='all'?'active':''}" id="listModeAll">ALL (AND)</button>
+        <button class="btn ${st.adv.mode==='any'?'active':''}" id="listModeAny">ANY (OR)</button>
+      </div>
+      <div id="listCondBuilder"></div>
+    </div>
+    <div class="table-wrap" id="listTableWrap"></div>
+    <div class="pager" id="listPager"></div>
+  `;
+  document.getElementById('listSearch').addEventListener('input', (e)=>{ st.q=e.target.value; st.page=0; draw(); });
+  st.filters = st.filters || {};
+  document.querySelectorAll('[data-filterkey]').forEach(sel=>{
+    const k = sel.getAttribute('data-filterkey');
+    sel.value = st.filters[k]||'';
+    sel.addEventListener('change', (e)=>{ st.filters[k]=e.target.value; st.page=0; draw(); });
+  });
+  document.getElementById('toggleAdv').addEventListener('click', ()=>{
+    st.adv.open = !st.adv.open;
+    document.getElementById('advPanel').style.display = st.adv.open ? 'block' : 'none';
+  });
+  document.getElementById('listModeAll').addEventListener('click', ()=>{ st.adv.mode='all'; st.page=0; renderList(type); });
+  document.getElementById('listModeAny').addEventListener('click', ()=>{ st.adv.mode='any'; st.page=0; renderList(type); });
+  renderConditionBuilder(document.getElementById('listCondBuilder'), st.adv.conds, st.adv.mode, ()=>{ st.page=0; draw(); });
+  document.getElementById('clearFilters').addEventListener('click', ()=>{
+    st.q=''; st.filters={}; st.adv={open:st.adv.open, mode:'all', conds:[]}; st.page=0;
+    renderList(type);
+  });
+  draw();
+}
+
+/* ================= Detail drawer ================= */
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+function openDetail(id){
+  const n = NODES[id];
+  document.getElementById('overlay').classList.add('show');
+  const drawer = document.getElementById('drawer');
+  drawer.classList.add('show');
+  if(!n){
+    document.getElementById('drawerTitle').textContent = nodeName(id);
+    document.getElementById('drawerSub').textContent = id + ' (not fully collected / well-known principal)';
+    document.getElementById('drawerBody').innerHTML = `<div class="note">This principal (${esc(nodeName(id))}) was referenced by an ACL or membership edge but is not one of the collected objects in the uploaded JSON files (e.g. a built-in Windows identity such as SYSTEM, Everyone, Authenticated Users, or an object outside the collected scope).</div>`;
+    return;
+  }
+  document.getElementById('drawerTitle').innerHTML = `${typeBadge(n.type)} ${esc(n.name)}`;
+  document.getElementById('drawerSub').textContent = n.id;
+
+  const tabs = buildTabs(n);
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="tabs">${tabs.map((t,i)=>`<div class="tab ${i===0?'active':''}" data-tab="${i}">${t.label}</div>`).join('')}</div>
+    ${tabs.map((t,i)=>`<div class="tabpane ${i===0?'active':''}" id="tabpane-${i}">${t.html}</div>`).join('')}
+  `;
+  document.querySelectorAll('.tab').forEach(tabEl=>{
+    tabEl.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.tabpane').forEach(t=>t.classList.remove('active'));
+      tabEl.classList.add('active');
+      document.getElementById('tabpane-'+tabEl.getAttribute('data-tab')).classList.add('active');
+    });
+  });
+}
+
+function propsTable(props){
+  const skip = new Set(['name']);
+  const dateKeys = new Set(['lastlogon','lastlogontimestamp','pwdlastset','whencreated']);
+  const rows = Object.keys(props||{}).filter(k=>!skip.has(k)).sort().map(k=>{
+    let v = props[k];
+    if(v===null||v===undefined||v==='') return '';
+    if(Array.isArray(v)){ if(!v.length) return ''; v = v.join(', '); }
+    if(dateKeys.has(k)) v = fmtDate(props[k]) + ` <span class="subtle">(${esc(k)})</span>`;
+    else if(typeof v === 'boolean') v = boolPill(v, k==='admincount'||k==='unconstraineddelegation'||k==='passwordnotreqd');
+    else v = esc(v);
+    return `<tr><td>${esc(k)}</td><td>${v}</td></tr>`;
+  }).filter(Boolean).join('');
+  return `<table class="kv-table">${rows}</table>`;
+}
+
+function relList(ids, opts){
+  opts = opts || {};
+  if(!ids || !ids.length) return '<div class="empty-state">None</div>';
+  const items = ids.map(id=>`<div class="rel-row">${objLink(id)}${opts.extra?opts.extra(id):''}</div>`).join('');
+  return `<div class="rel-list">${items}</div>`;
+}
+
+function aclTable(edges, mode){
+  // mode 'in' => show Principal | Right | Inherited ; mode 'out' => show Target | Right | Inherited
+  if(!edges || !edges.length) return '<div class="empty-state">None</div>';
+  const sorted = edges.slice().sort((a,b)=> (a.right||'').localeCompare(b.right||''));
+  const rows = sorted.map(e=>{
+    const otherId = mode==='in' ? e.principal : e.target;
+    return `<tr><td>${otherId?objLink(otherId):'<span class="mono">—</span>'}</td><td><span class="tag">${esc(e.right)}</span></td><td>${e.inherited?'<span class="pill">inherited</span>':'<span class="pill yes">direct</span>'}</td></tr>`;
+  }).join('');
+  return `<div class="table-wrap"><table><thead><tr><th>${mode==='in'?'Principal':'Target'}</th><th>Right</th><th>Inheritance</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function buildTabs(n){
+  const tabs = [];
+  tabs.push({label:'Properties', html: `
+    ${n.id.includes('S-1-5-21') || n.type==='Domain' ? '' : ''}
+    <h3>Flags</h3>
+    <div style="margin-bottom:14px;">
+      ${n.highValue? `<span class="pill warn">${icon('alert')}High Value</span> ` : ''}
+      ${n.effectiveHighValue && !n.highValue ? `<span class="pill warn">${icon('alert')}Effectively High Value (nested)</span> ` : ''}
+      ${!n.highValue && !n.effectiveHighValue ? '<span class="subtle">No special flags</span>' : ''}
+    </div>
+    <h3>Properties</h3>
+    ${propsTable(n.properties)}
+  `});
+
+  if(n.type==='User' || n.type==='Computer'){
+    const direct = MEMBER_OF[n.id] || [];
+    const seen = new Set(direct); let frontier = direct.slice();
+    for(let d=0; d<8 && frontier.length; d++){
+      const next = [];
+      frontier.forEach(g=>{ (MEMBER_OF[g]||[]).forEach(gg=>{ if(!seen.has(gg)){ seen.add(gg); next.push(gg);} }); });
+      frontier = next;
+    }
+    const transitiveOnly = Array.from(seen).filter(g=>!direct.includes(g));
+    tabs.push({label:`Group Membership <span class="count-chip">${direct.length}</span>`, html: `
+      <h3>Direct member of</h3>
+      ${relList(direct)}
+      <h3>Also effectively a member of (nested)</h3>
+      ${relList(transitiveOnly)}
+    `});
+
+    const spnTargets = n.spnTargets || [];
+    const allowedDeleg = n.allowedToDelegate || [];
+    const sidHist = n.sidHistory || [];
+    tabs.push({label:'Delegation / SPN', html: `
+      <h3>Allowed to delegate to</h3>
+      ${relList(allowedDeleg.map(x=> typeof x==='string'?x:(x.ObjectIdentifier||x)))}
+      ${n.type==='Computer' ? `<h3>Allowed-to-act-on-behalf (RBCD)</h3>${relList((n.allowedToAct||[]).map(x=>typeof x==='string'?x:(x.ObjectIdentifier||x)))}` : ''}
+      <h3>SPN Targets</h3>
+      ${spnTargets.length? relList(spnTargets.map(x=>x.ComputerSID||x.ObjectIdentifier||x)) : '<div class="empty-state">None</div>'}
+      <h3>SID History</h3>
+      ${sidHist.length? `<div class="mono">${sidHist.map(esc).join('<br>')}</div>` : '<div class="empty-state">None</div>'}
+    `});
+  }
+
+  if(n.type==='Group'){
+    const members = (n.members||[]).map(m=>m.ObjectIdentifier);
+    const memberOfGroups = MEMBER_OF[n.id] || [];
+    tabs.push({label:`Members <span class="count-chip">${members.length}</span>`, html: `
+      <div class="note">${members.length} direct member(s). Use the Users/Computers list views to cross-filter further.</div>
+      ${relList(members)}
+    `});
+    tabs.push({label:'Member Of', html: `${relList(memberOfGroups)}`});
+  }
+
+  if(n.type==='OU' || n.type==='Domain' || n.type==='Container'){
+    const children = (n.childObjects||[]).map(c=>c.ObjectIdentifier);
+    const byType = {};
+    (n.childObjects||[]).forEach(c=>{ byType[c.ObjectType] = (byType[c.ObjectType]||0)+1; });
+    tabs.push({label:`Contents <span class="count-chip">${children.length}</span>`, html: `
+      <h3>Child object summary</h3>
+      <div style="margin-bottom:12px;">${Object.keys(byType).map(t=>`<span class="tag" style="margin-right:6px;">${esc(t)}: ${byType[t]}</span>`).join('') || '—'}</div>
+      <h3>All child objects</h3>
+      ${relList(children)}
+    `});
+  }
+  if(n.type==='OU' || n.type==='Domain'){
+    const links = (n.links||[]).map(l=>l.GUID);
+    tabs.push({label:'GPO Links', html: `${relList(links)}`});
+  }
+  if(n.type==='GPO'){
+    const linkedTo = GPO_LINKED_TO[n.id] || [];
+    tabs.push({label:`Linked To <span class="count-chip">${linkedTo.length}</span>`, html: `
+      <div class="note">OUs/Domain this GPO is linked to. Anyone who can edit this GPO can affect every computer/user inside these scopes.</div>
+      ${relList(linkedTo)}
+    `});
+  }
+  if(n.type==='Computer'){
+    tabs.push({label:'Local Groups / Sessions', html: `
+      <h3>Local Admins (collected: ${n.localAdminsCollected?'yes':'no'})</h3>
+      ${(n.localAdmins&&n.localAdmins.length)? relList(n.localAdmins.map(x=>x.ObjectIdentifier||x)) : '<div class="empty-state">No data collected</div>'}
+      <h3>Sessions collected</h3>
+      <div>${n.sessionsCollected? 'Yes' : 'No session data collected in this export'}</div>
+    `});
+  }
+
+  const inEdges = ACL_IN[n.id] || [];
+  const outEdges = ACL_OUT[n.id] || [];
+  tabs.push({label:`ACL — Inbound <span class="count-chip">${inEdges.length}</span>`, html: `
+    <div class="note">Principals that hold rights <b>on</b> this object. A dangerous right (GenericAll, WriteDacl, WriteOwner, Owns, ForceChangePassword, AddMember...) held by an unexpected principal is a privilege-escalation path.</div>
+    ${aclTable(inEdges, 'in')}
+  `});
+  tabs.push({label:`ACL — Outbound <span class="count-chip">${outEdges.length}</span>`, html: `
+    <div class="note">Rights this principal holds <b>over other</b> objects.</div>
+    ${aclTable(outEdges, 'out')}
+  `});
+
+  return tabs;
+}
+
+/* ================= Global search ================= */
+const searchInput = document.getElementById('globalSearch');
+const searchResults = document.getElementById('searchResults');
+function matchSnippet(blob, q){
+  const idx = blob.indexOf(q);
+  if(idx<0) return '';
+  const start = Math.max(0, idx-22);
+  const end = Math.min(blob.length, idx+q.length+22);
+  return (start>0?'…':'') + blob.slice(start,end) + (end<blob.length?'…':'');
+}
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  if(q.length<2){ searchResults.classList.remove('show'); return; }
+  const matches = SEARCH_IDX.filter(it=> it.blob.includes(q)).slice(0,30);
+  searchResults.innerHTML = matches.length ? matches.map(m=>{
+    const basicHit = m.name.toLowerCase().includes(q) || m.sam.toLowerCase().includes(q) || m.dn.toLowerCase().includes(q);
+    const sub = basicHit ? esc(m.sam||m.dn||m.id) : `<span class="mono">matched:</span> ${esc(matchSnippet(m.blob,q))}`;
+    return `
+    <div class="search-row" data-id="${esc(m.id)}">
+      ${typeBadge(m.type)}
+      <div>
+        <div class="nm">${esc(m.name)}</div>
+        <div class="sub">${sub}</div>
+      </div>
+    </div>`;
+  }).join('') : `<div class="search-row">No matches for "${esc(searchInput.value)}" — try <a href="#advanced">Advanced Search</a> for property-level queries.</div>`;
+  searchResults.classList.add('show');
+  searchResults.querySelectorAll('[data-id]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      location.hash = '#obj/'+encodeURIComponent(el.getAttribute('data-id'));
+      searchResults.classList.remove('show');
+      searchInput.value='';
+    });
+  });
+});
+document.addEventListener('click', (e)=>{
+  if(!e.target.closest('.search-wrap')) searchResults.classList.remove('show');
+});
+
+/* ================= Drawer close handlers ================= */
+document.getElementById('drawerClose').addEventListener('click', ()=>{ history.back(); });
+document.getElementById('overlay').addEventListener('click', ()=>{ history.back(); });
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeDrawer(); });
+
+/* delegate clicks on objlink anchors app-wide (handled by default hash anchor nav, nothing extra needed) */
+
+/* ================= Theme switcher ================= */
+const THEMES = [
+  {key:'dark', label:'Dark', icon:'<svg viewBox="0 0 24 24"><path d="M20 14.3A8.3 8.3 0 1 1 9.7 4 6.7 6.7 0 0 0 20 14.3Z"/></svg>'},
+  {key:'light', label:'Light', icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.3 4.3l1.7 1.7M18 18l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.3 19.7l1.7-1.7M18 6l1.7-1.7"/></svg>'},
+  {key:'navy', label:'Navy', icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z"/></svg>'},
+];
+function getStoredTheme(){
+  try{ return localStorage.getItem('ad_report_theme'); }catch(e){ return null; }
+}
+function setStoredTheme(v){
+  try{ localStorage.setItem('ad_report_theme', v); }catch(e){ /* storage unavailable (e.g. file:// sandbox) - ignore */ }
+}
+function applyTheme(key){
+  document.documentElement.setAttribute('data-theme', key);
+  document.querySelectorAll('.theme-btn').forEach(b=> b.classList.toggle('active', b.getAttribute('data-theme-key')===key));
+  setStoredTheme(key);
+}
+function initThemeSwitch(){
+  const wrap = document.getElementById('themeSwitch');
+  wrap.innerHTML = THEMES.map(t=>`<button class="theme-btn" data-theme-key="${t.key}" title="${t.label} theme">${t.icon}</button>`).join('');
+  wrap.querySelectorAll('.theme-btn').forEach(b=>{
+    b.addEventListener('click', ()=> applyTheme(b.getAttribute('data-theme-key')));
+  });
+  applyTheme(getStoredTheme() || 'dark');
+}
+
+/* ================= Print header & print button ================= */
+function initPrintHeader(){
+  const domain = Object.values(NODES).find(n=>n.type==='Domain');
+  const dp = domain ? domain.properties : {};
+  document.getElementById('printHeader').innerHTML = `
+    <div class="pt1">Confidential — Internal Security Assessment</div>
+    <div class="pt2">Active Directory Security Assessment Report — ${esc(dp.name||'Domain')}</div>
+    <div class="pt3">Generated ${esc(RAW.generatedAt.slice(0,19).replace('T',' '))} UTC &nbsp;·&nbsp;
+      ${STATS.users} Users &nbsp;·&nbsp; ${STATS.computers} Computers &nbsp;·&nbsp; ${STATS.groups} Groups &nbsp;·&nbsp;
+      ${STATS.ous} OUs &nbsp;·&nbsp; ${STATS.gpos} GPOs &nbsp;·&nbsp; ${FINDINGS.length} findings identified</div>`;
+  document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+}
+
+/* ================= Init ================= */
+renderSidebar();
+initThemeSwitch();
+initPrintHeader();
+route();
+
+})();
+</script>
+</body>
+</html>

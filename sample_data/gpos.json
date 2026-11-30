@@ -1,0 +1,58 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "GPO-DEFAULT-DOMAIN-0001",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "DEFAULT DOMAIN POLICY@CORP.EXAMPLE",
+    "distinguishedname": "CN={31B2F340-016D-11D2-945F-00C04FB984F9},CN=Policies,CN=System,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "gpcpath": "\\\\CORP.EXAMPLE\\SYSVOL\\...",
+    "description": "",
+    "whencreated": 1709674527
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "GPO-WORKSTATION-BASELINE-0001",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "WORKSTATION BASELINE@CORP.EXAMPLE",
+    "distinguishedname": "CN={AAAA1111-0000-0000-0000-000000000001},CN=Policies,CN=System,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "gpcpath": "\\\\CORP.EXAMPLE\\SYSVOL\\...",
+    "description": "",
+    "whencreated": 1752874527
+   },
+   "Aces": [
+    {
+     "RightName": "GenericWrite",
+     "PrincipalSID": "S-1-5-21-1111111111-2222222222-3333333333-2003",
+     "PrincipalType": "Group",
+     "IsInherited": false
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "GPO-SERVER-HARDENING-0001",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "SERVER HARDENING@CORP.EXAMPLE",
+    "distinguishedname": "CN={AAAA2222-0000-0000-0000-000000000002},CN=Policies,CN=System,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "gpcpath": "\\\\CORP.EXAMPLE\\SYSVOL\\...",
+    "description": "",
+    "whencreated": 1752874527
+   },
+   "Aces": []
+  }
+ ],
+ "meta": {
+  "type": "gpos",
+  "count": 3,
+  "version": 5
+ }
+}

@@ -1,0 +1,328 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2101",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "DC01.CORP.EXAMPLE",
+    "distinguishedname": "CN=dc01,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows Server 2022",
+    "unconstraineddelegation": false,
+    "haslaps": true,
+    "highvalue": true,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2102",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "DC02.CORP.EXAMPLE",
+    "distinguishedname": "CN=dc02,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows Server 2022",
+    "unconstraineddelegation": false,
+    "haslaps": true,
+    "highvalue": true,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2103",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "APPSRV01.CORP.EXAMPLE",
+    "distinguishedname": "CN=appsrv01,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows Server 2019",
+    "unconstraineddelegation": true,
+    "haslaps": true,
+    "highvalue": false,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2104",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "FILESRV01.CORP.EXAMPLE",
+    "distinguishedname": "CN=filesrv01,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows Server 2019",
+    "unconstraineddelegation": false,
+    "haslaps": false,
+    "highvalue": false,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2105",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "SQLSRV01.CORP.EXAMPLE",
+    "distinguishedname": "CN=sqlsrv01,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows Server 2019",
+    "unconstraineddelegation": false,
+    "haslaps": false,
+    "highvalue": false,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2110",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "WKS-000.CORP.EXAMPLE",
+    "distinguishedname": "CN=wks-000,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "unconstraineddelegation": false,
+    "haslaps": false,
+    "highvalue": false,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2111",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "WKS-001.CORP.EXAMPLE",
+    "distinguishedname": "CN=wks-001,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "unconstraineddelegation": false,
+    "haslaps": true,
+    "highvalue": false,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2112",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "WKS-002.CORP.EXAMPLE",
+    "distinguishedname": "CN=wks-002,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "unconstraineddelegation": false,
+    "haslaps": true,
+    "highvalue": false,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2113",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "WKS-003.CORP.EXAMPLE",
+    "distinguishedname": "CN=wks-003,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "unconstraineddelegation": false,
+    "haslaps": false,
+    "highvalue": false,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2114",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "WKS-004.CORP.EXAMPLE",
+    "distinguishedname": "CN=wks-004,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "unconstraineddelegation": false,
+    "haslaps": true,
+    "highvalue": false,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2115",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "WKS-005.CORP.EXAMPLE",
+    "distinguishedname": "CN=wks-005,OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "enabled": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "unconstraineddelegation": false,
+    "haslaps": true,
+    "highvalue": false,
+    "lastlogontimestamp": 1795988127,
+    "whencreated": 1726954527
+   },
+   "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "AllowedToAct": [],
+   "AllowedToDelegate": [],
+   "HasSIDHistory": [],
+   "LocalAdmins": {
+    "Collected": true,
+    "Results": []
+   },
+   "Sessions": {
+    "Collected": true,
+    "Results": []
+   },
+   "Aces": []
+  }
+ ],
+ "meta": {
+  "type": "computers",
+  "count": 11,
+  "version": 5
+ }
+}

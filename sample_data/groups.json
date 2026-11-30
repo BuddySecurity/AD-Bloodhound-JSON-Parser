@@ -1,0 +1,366 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-512",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "DOMAIN ADMINS@CORP.EXAMPLE",
+    "distinguishedname": "CN=Domain Admins,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": true,
+    "admincount": true,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1130",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": [
+    {
+     "RightName": "GenericAll",
+     "PrincipalSID": "S-1-5-21-1111111111-2222222222-3333333333-2001",
+     "PrincipalType": "Group",
+     "IsInherited": false
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-519",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "ENTERPRISE ADMINS@CORP.EXAMPLE",
+    "distinguishedname": "CN=Enterprise Admins,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": true,
+    "admincount": true,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1130",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-513",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "DOMAIN USERS@CORP.EXAMPLE",
+    "distinguishedname": "CN=Domain Users,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "admincount": false,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1101",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1102",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1103",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1106",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1107",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1108",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1109",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1110",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1111",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1112",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1113",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1114",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1115",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1116",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1117",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1120",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1121",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1122",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1123",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1124",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1125",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1126",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1127",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1130",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-32-544",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "ADMINISTRATORS@CORP.EXAMPLE",
+    "distinguishedname": "CN=Administrators,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": true,
+    "admincount": true,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1130",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2001",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "HELPDESK OPERATORS@CORP.EXAMPLE",
+    "distinguishedname": "CN=Helpdesk Operators,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "admincount": false,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1106",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2002",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "FINANCE TEAM@CORP.EXAMPLE",
+    "distinguishedname": "CN=Finance Team,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "admincount": false,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1113",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1114",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2003",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "IT STAFF@CORP.EXAMPLE",
+    "distinguishedname": "CN=IT Staff,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "admincount": false,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1115",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1116",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-32-549",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "SERVER OPERATORS@CORP.EXAMPLE",
+    "distinguishedname": "CN=Server Operators,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": true,
+    "admincount": true,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1115",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-515",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "DOMAIN COMPUTERS@CORP.EXAMPLE",
+    "distinguishedname": "CN=Domain Computers,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "admincount": false,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2101",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2102",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2103",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2104",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2105",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2110",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2111",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2112",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2113",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2114",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2115",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-516",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "DOMAIN CONTROLLERS@CORP.EXAMPLE",
+    "distinguishedname": "CN=Domain Controllers,CN=Users,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": true,
+    "admincount": true,
+    "description": ""
+   },
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2101",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2102",
+     "ObjectType": "User"
+    }
+   ],
+   "Aces": []
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 10,
+  "version": 5
+ }
+}

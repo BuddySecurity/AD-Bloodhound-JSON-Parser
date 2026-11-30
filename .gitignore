@@ -1,0 +1,22 @@
+# Generated reports (these embed whatever JSON you pointed the tool at - never commit one)
+*_report.html
+report.html
+demo_report.html
+ad_report.html
+
+# Never commit real collector output accidentally dropped next to the repo
+*.json
+!sample_data/*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

@@ -1,0 +1,165 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "OU-SERVERS-0001",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "SERVERS@CORP.EXAMPLE",
+    "distinguishedname": "OU=Servers,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "blocksinheritance": false,
+    "description": "",
+    "whencreated": 1718314527
+   },
+   "ChildObjects": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2103",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2104",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2105",
+     "ObjectType": "Computer"
+    }
+   ],
+   "Links": [],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "OU-WORKSTATIONS-0001",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "WORKSTATIONS@CORP.EXAMPLE",
+    "distinguishedname": "OU=Workstations,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "blocksinheritance": false,
+    "description": "",
+    "whencreated": 1718314527
+   },
+   "ChildObjects": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2110",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2111",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2112",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2113",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2114",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2115",
+     "ObjectType": "Computer"
+    }
+   ],
+   "Links": [],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "OU-FINANCE-0001",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "FINANCE@CORP.EXAMPLE",
+    "distinguishedname": "OU=Finance,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "blocksinheritance": false,
+    "description": "",
+    "whencreated": 1735594527
+   },
+   "ChildObjects": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1113",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1114",
+     "ObjectType": "User"
+    }
+   ],
+   "Links": [],
+   "Aces": [
+    {
+     "RightName": "WriteDacl",
+     "PrincipalSID": "S-1-5-21-1111111111-2222222222-3333333333-2003",
+     "PrincipalType": "Group",
+     "IsInherited": false
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "OU-ITSTAFF-0001",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "IT STAFF@CORP.EXAMPLE",
+    "distinguishedname": "OU=IT,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "blocksinheritance": false,
+    "description": "",
+    "whencreated": 1735594527
+   },
+   "ChildObjects": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1115",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1116",
+     "ObjectType": "User"
+    }
+   ],
+   "Links": [],
+   "Aces": []
+  },
+  {
+   "ObjectIdentifier": "OU-SERVICEACCTS-0001",
+   "Properties": {
+    "domain": "CORP.EXAMPLE",
+    "name": "SERVICE ACCOUNTS@CORP.EXAMPLE",
+    "distinguishedname": "OU=Service Accounts,DC=CORP,DC=EXAMPLE",
+    "domainsid": "S-1-5-21-1111111111-2222222222-3333333333",
+    "highvalue": false,
+    "blocksinheritance": false,
+    "description": "",
+    "whencreated": 1735594527
+   },
+   "ChildObjects": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1101",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1102",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1112",
+     "ObjectType": "User"
+    }
+   ],
+   "Links": [],
+   "Aces": []
+  }
+ ],
+ "meta": {
+  "type": "ous",
+  "count": 5,
+  "version": 5
+ }
+}
