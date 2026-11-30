@@ -1,5 +1,7 @@
 # AD BloodHound HTML Report
 
+> Turns BloodHound AD JSON exports into one offline HTML report showing security findings and object details.
+
 Turn a BloodHound-style JSON export into **one self-contained HTML report** for
 Active Directory security findings — no server, no database, no install beyond
 Python. Open the file in any browser and get:
